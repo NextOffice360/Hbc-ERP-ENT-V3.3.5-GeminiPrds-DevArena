@@ -1,0 +1,33 @@
+graph TB
+
+subgraph inbox_svc["Inbox Service"]
+    api["REST/gRPC API<br/>Fastify<br/>Endpoints: conversations, messages, handlers, status, labels, snooze, notes, templates"]
+    conv_mgr["Conversation Manager<br/>TypeScript<br/>Lifecycle: create, assign, handover, close, reopen"]
+    msg_processor["Message Processor<br/>TypeScript<br/>Ingest inbound, normalize, persist, index, trigger automation"]
+    handler_fsm["Handler FSM<br/>TypeScript<br/>AI ↔ Human ↔ Closed transitions"]
+    status_fsm["Status FSM<br/>TypeScript<br/>Open ↔ Pending ↔ Resolved ↔ Snoozed"]
+    escalation_hook["Escalation Hook<br/>TypeScript<br/>Calls Escalation Service on AI reply"]
+    automation_trigger["Automation Trigger<br/>TypeScript<br/>Emits events to Workflow Engine"]
+    search_indexer["Search Indexer<br/>TypeScript<br/>Indexes conversations/messages to Search Engine"]
+    contact_linker["Contact Linker<br/>TypeScript<br/>Links conversation to contact, creates if new"]
+    deal_linker["Deal Linker<br/>TypeScript<br/>Creates/links deals from conversations"]
+    media_handler["Media Handler<br/>TypeScript<br/>Attachments from Media Library"]
+    ws_gateway["WebSocket Gateway<br/>Socket.io<br/>Real-time updates to frontend"]
+    poller["Channel Poller<br/>TypeScript<br/>Fallback polling for channels without webhooks"]
+end
+
+api -->|"Calls"| conv_mgr
+api -->|"Calls"| msg_processor
+api -->|"Calls"| handler_fsm
+api -->|"Calls"| status_fsm
+msg_processor -->|"Updates"| conv_mgr
+msg_processor -->|"Links"| contact_linker
+msg_processor -->|"Emits event"| automation_trigger
+msg_processor -->|"Indexes"| search_indexer
+msg_processor -->|"Handles attachments"| media_handler
+conv_mgr -->|"Transitions"| handler_fsm
+conv_mgr -->|"Transitions"| status_fsm
+conv_mgr -->|"Checks rules"| escalation_hook
+conv_mgr -->|"Links deals"| deal_linker
+conv_mgr -->|"Broadcasts updates"| ws_gateway
+ws_gateway -->|"Subscriptions"| api

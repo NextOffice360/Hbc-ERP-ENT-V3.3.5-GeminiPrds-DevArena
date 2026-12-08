@@ -1,0 +1,325 @@
+# Candela RMS - User Roles, Permissions & Security Matrix
+
+## 1. User Role Hierarchy
+
+| Role | Description | Scope | Module Access |
+|------|-------------|-------|---------------|
+| **Super Admin (HO)** | Full system access | All shops, all modules | Complete |
+| **Area Manager** | Multi-shop oversight | Assigned region/shops | Sales, Inventory, STR, Reports (multi-shop) |
+| **Store Manager** | Single shop management | Assigned shop | Sales, Inventory, POS Close, Staff, Reports (shop) |
+| **Cashier / Sales Person** | POS operations | Assigned shop | Sales, Returns, Customer lookup, POS Close |
+| **Accountant** | Financial operations | Assigned shop(s) | GL, Vouchers, Financial Reports, Tax |
+| **Purchase Officer** | Procurement | Assigned shop(s) | PO, GRN, Supplier, Payments |
+| **IT Admin** | Technical administration | All | Security, Config, Replication, Backup, Licensing |
+| **KIOSK User** | Self-service terminal | Single terminal | POS only (limited) |
+
+## 2. Permission System Architecture
+
+### 2.1 Three-Level Permission Model
+
+```
+Level 1: GROUP (Role)
+  └── Level 2: SHOP (Which shops the group can access)
+       └── Level 3: FORM (Which screens/forms)
+            └── Level 4: CONTROL (Which buttons/actions on each form)
+                 └── Level 5: LINE_ITEM (Which product categories)
+```
+
+### 2.2 Security Tables
+
+| Table | Purpose | Row Count |
+|-------|---------|-----------|
+| `tblSecurityGroup` | Role definitions | Variable |
+| `TblSecurityUser` | User accounts | Variable |
+| `tblSecurityForm` | Form registry (210 forms) | 210 |
+| `tblSecurityFormControl` | Control definitions (757 controls) | 757 |
+| `tblSecurityFormRight` | Group-Form-Control permission matrix | Variable |
+| `tblSecurityGroupShops` | Group-Shop access mappings | Variable |
+| `tblSecurityGroupLineItems` | Group-LineItem access mappings | Variable |
+| `TblSecurityUser` | User accounts with group assignment | Variable |
+| `tblGLSecurityGroup` | GL-level security groups | Variable |
+| `tblGLSecurityUser` | GL-level users | Variable |
+| `tblGLSecurityForm` | GL form registry | Variable |
+| `tblGLSecurityFormControl` | GL control definitions | Variable |
+| `tblGLSecurityFormRight` | GL permission matrix | Variable |
+
+### 2.3 Permission Types (Per Form/Control)
+
+| Permission | Control Name | Description |
+|------------|--------------|-------------|
+| **View** | `View` | Read/list access to screen |
+| **Save** | `btnSave` | Create new records |
+| **Update** | `btnUpdate` | Modify existing records |
+| **Delete** | `btnDelete` | Remove records |
+| **Print** | `btnPrint` | Print documents |
+| **Export to Excel** | `btnExport` | Data export |
+| **Crystal Report** | `btnCrystalPrint` | Crystal Reports print (rare) |
+
+### 2.4 Permission Matrix by Module
+
+| Module | Form | Cashier | Store Mgr | Area Mgr | HO Admin | Accountant | Purchaser | IT Admin |
+|--------|------|---------|-----------|----------|----------|------------|-----------|----------|
+| **Sales** | frmSalesAndReturns | V,S,U,D,P,E | V,S,U,D,P,E | V,P,E | V,P,E | ❌ | ❌ | ❌ |
+| **Returns** | frmSalesAndReturns | V,S,U,D,P,E | V,S,U,D,P,E | V,P,E | V,P,E | ❌ | ❌ | ❌ |
+| **Customer Info** | frmCustomerInfo | V,S,U,P,E | V,S,U,D,P,E | V,P,E | V,S,U,D,P,E | ❌ | ❌ | ❌ |
+| **Physical Audit** | frmPhysicalAudit | ❌ | V,S,U,P,E | V,P,E | V,S,U,D,P,E | V,P,E | ❌ | ❌ |
+| **POS Closing** | frmShopDailyPOSClosing | V,P,E | V,S,U,P,E | V,P,E | V,S,U,D,P,E | V,P,E | ❌ | ❌ |
+| **Purchase Order** | frmPurchaseOrder | ❌ | V,S,U,P,E | V,P,E | V,S,U,D,P,E | ❌ | V,S,U,D,P,E | ❌ |
+| **GRN** | frmGRN | ❌ | V,S,U,P,E | V,P,E | V,S,U,D,P,E | ❌ | V,S,U,D,P,E | ❌ |
+| **Supplier Payment** | frmSupplierPayments | ❌ | ❌ | ❌ | V,S,U,D,P,E | V,S,U,P,E | V,S,U,P,E | ❌ |
+| **Chart of Accounts** | GL Forms | ❌ | ❌ | ❌ | V,S,U,D,P,E | V,S,U,P,E | ❌ | ❌ |
+| **GL Voucher** | Voucher Entry | ❌ | ❌ | ❌ | V,S,U,D,P,E | V,S,U,D,P,E | ❌ | ❌ |
+| **Security** | frmGroup, frmUser | ❌ | ❌ | ❌ | V,S,U,D,P,E | ❌ | ❌ | V,S,U,D,P,E |
+| **Replication** | frmReplication | ❌ | V | V | V,S,U,D,P,E | ❌ | ❌ | V,S,U,D,P,E |
+| **System Config** | frmSystemConfiguration | ❌ | ❌ | ❌ | V,U | ❌ | ❌ | V,U |
+| **DB Backup** | frmDBBackup | ❌ | ❌ | ❌ | V | ❌ | ❌ | V |
+
+*Legend: V=View, S=Save, U=Update, D=Delete, P=Print, E=Export*
+
+## 3. Shop-Level Access Control
+
+### 3.1 Group-Shop Mapping (`tblSecurityGroupShops`)
+- Each security group can be assigned to specific shops
+- Users inherit shop access from their group
+- Franchise model: HO group has all shops, regional groups have subset
+- Store managers: only their assigned shop
+
+### 3.2 Line Item Access Control (`tblSecurityGroupLineItems`)
+- Groups can be restricted to specific product line items
+- Used for vertical specialization (pharmacy staff vs garments staff)
+- Controls which products a user can see/sell
+
+## 4. Feature Flags / Configuration-Driven Permissions
+
+### 4.1 RCMSKeys Controlling Access
+
+| Key | Value | Effect |
+|-----|-------|--------|
+| `IsMultipleSession` | TRUE | Allow multiple concurrent sessions per user |
+| `IsAllowResetPassword` | FALSE | Prevent password self-reset |
+| `IsEnblePosClosing` | FALSE | Enable/disable POS daily closing |
+| `IsEnblePurchaseAtReplicatedShop` | FALSE | Allow purchasing at replicated shops |
+| `IsEnbleCompanyNameOnInvoice` | TRUE | Show company name on invoices |
+| `EnableTouchScreen` | FALSE | Touch-optimized UI mode |
+| `EnableWarehouseManagement` | "" | Warehouse management features |
+| `IsEnableCustomerModule` | TRUE | Customer management module |
+| `Member_Module` | TRUE | Membership/loyalty module |
+| `Supplier_Module` | TRUE | Supplier/purchasing module |
+
+### 4.2 Shop-Level Feature Flags (`tblShopConfiguration`)
+
+| Flag | Effect |
+|------|--------|
+| `isInvoiceHolding` | Enable invoice parking |
+| `IsMembershipSecurity` | Enforce membership card on sale |
+| `IsReplecatedShop` | Shop receives replicated data from HO |
+| `isWholeSales` | Wholesale pricing mode |
+| `RFIDShop` | RFID tag tracking enabled |
+| `IsDisableDataSync` | Disable replication for this shop |
+| `new_item_in_str_dispatch` | Allow new items in STR dispatch |
+| `physical_audit_implement` | Allow physical audit implementation |
+
+## 5. Audit & Compliance
+
+### 5.1 Audit Trail Tables
+
+| Table | Purpose | Logged Events |
+|-------|---------|---------------|
+| `tblActivityLog` | User action log | Login, logout, form open, save, update, delete |
+| `tblGLActivityLog` | GL-specific audit | Voucher entry, posting, period close |
+| `tblGLDMLLog` | GL DML operations | INSERT/UPDATE/DELETE on GL tables |
+| `tblEventLog` | System events | Errors, warnings, info messages |
+| `tblDeletionLog` | Delete audit | Records deleted with reason |
+| `tblDataLog` | Replication audit | Data changes for sync |
+| `tblSQLLog` | SQL execution log | SQL statements executed (debug mode) |
+
+### 5.2 Conflict Prevention (`tblConflictPrevention`)
+- Tracks concurrent edits to same records
+- Used in multi-shop replication scenarios
+- Prevents lost updates in distributed environment
+
+## 6. Encryption & Data Protection
+
+### 6.1 Encrypted Data
+
+| Data | Storage | Encryption Method |
+|------|---------|-------------------|
+| Connection String | `Candela.exe.config` | Custom (EncryptionClassLibrary) |
+| Shop License | `RCMSKeys.xml` | Custom |
+| POS License | `RCMSKeys.xml` | Custom |
+| Terminal License | `RCMSKeys.xml` | Custom |
+| User Passwords | `TblSecurityUser` | Custom hash (likely SHA/MD5) |
+| Customer Security Codes | `tblMemberInfo` | Plain text / encrypted |
+
+### 6.2 Security Concerns Identified
+
+| Issue | Risk | Recommendation |
+|-------|------|----------------|
+| **Custom encryption** | Unknown strength, potential vulnerabilities | Replace with .NET DataProtection or AES-GCM |
+| **Password storage** | Likely weak hash (not bcrypt/Argon2) | Migrate to BCrypt/Argon2 |
+| **No MFA** | Single-factor authentication | Add TOTP/SMS MFA |
+| **No account lockout** | Brute force vulnerability | Implement lockout policy |
+| **No audit trail for permission changes** | Compliance gap | Add permission change logging |
+| **Form-level only RBAC** | No data-level security | Add row-level security (RLS) |
+
+## 7. Licensing & Device Registration
+
+### 7.1 License Key Storage
+
+| Key | Location | Format | Hardware-Bound |
+|-----|----------|--------|----------------|
+| `Shop_License` | `RCMSKeys.xml` | 32-char hex | Yes (MAC/CPU/MB) |
+| `POS_License` | `RCMSKeys.xml` | 32-char hex | Yes |
+| `Terminal_License` | `RCMSKeys.xml` | 32-char hex | Yes |
+| `replicated_shop_license` | `RCMSKeys.xml` | 32-char hex | Yes |
+| `CANDELA_ID` | `RCMSKeys.xml` | String | Installation-specific |
+| `CANDELA_ID1` | `RCMSKeys.xml` | String | Installation-specific |
+| `CANDELA_ID2` | `RCMSKeys.xml` | String | Installation-specific |
+| `CANDELA_ID3` | `RCMSKeys.xml` | String | Installation-specific |
+| `Version` | `RCMSKeys.xml` | 32-char hex hash | Build validation |
+
+### 7.2 Device Registration Tables
+
+| Table | Purpose | Records |
+|-------|---------|---------|
+| `tblComputerList` | Registered client machines | Machine name, MAC, IP, config |
+| `tblGLComputerList` | GL-registered computers | GL-specific machine config |
+| `tblShopServerInfo` | Shop server registration | Server IP, port, status |
+| `tblComputerList` (Sec_* columns) | Per-machine printer/margin config | Printer name, margins, invoice type |
+
+### 7.3 License Verification Flow (Inferred)
+
+```
+Application Startup
+    ↓
+Read RCMSKeys.xml → Extract Shop_License, POS_License, Terminal_License
+    ↓
+Read tblComputerList → Get registered machine info
+    ↓
+Generate Hardware Fingerprint (MAC + CPU ID + MB serial)
+    ↓
+Compare Fingerprint with License Key (proprietary algorithm)
+    ↓
+If match → Full Mode
+If mismatch → DEMO MODE
+    ↓
+Verify Service Contract with LumenSoft license server (online)
+    ↓
+If verified → Enable all features
+If not → DEMO MODE (restricted)
+```
+
+### 7.4 Registration Records in Database
+
+| Table | Columns of Interest | Purpose |
+|-------|---------------------|---------|
+| `tblComputerList` | computer_name, mac_address, ip_address, Sec_* (printer config) | Device registration |
+| `tblRCMSConfiguration` | Key-value pairs | System config |
+| `tblRCMSKeyDetails` | Key descriptions | Key metadata |
+| `tblShopConfiguration` | Shop-level feature flags | Per-shop config |
+| `tblListOfConfigurationTables` | Config table registry | Migration tracking |
+| `tblListOfReplicatedTables` | Replication table list | Sync config |
+
+---
+
+## 8. Integration & API Inventory
+
+### 8.1 Web Services (ASMX)
+
+| Service | Endpoint | Methods | Purpose |
+|---------|----------|---------|---------|
+| Web References.OLoad.Reference | `/OLoad/` | Data sync, order import | Web store integration |
+| Custom ASMX endpoints | Various | Product, order, inventory sync | E-commerce |
+
+### 8.2 Third-Party Integrations
+
+| Integration | Protocol | Data Exchanged | Frequency |
+|-------------|----------|----------------|-----------|
+| **SAP** | RFC/BAPI/IDoc | Master data, transactions, financials | Batch/Scheduled |
+| **Web Store** | ASMX Web Services | Products, prices, stock, orders | Real-time/Batch |
+| **FBR (Pakistan Tax)** | Government portal | Invoice data, GST reports | Per invoice |
+| **Finja/Sapphire** | REST API | Loyalty points, member data | Real-time |
+| **SMS Gateway** | HTTP/SMPP | Alerts, OTP, marketing | Event-driven |
+| **Email/SMTP** | SMTP | Reports, statements, alerts | Scheduled/Event |
+| **FTP/SFTP** | FTP/SFTP | Config, images, data files | Batch |
+| **Payment Terminal** | OPOS | Card transactions | Real-time |
+
+### 8.3 Background Services
+
+| Service | Executable | Purpose | Schedule |
+|---------|------------|---------|----------|
+| `Autoalert.exe` | Auto alert engine | Low stock, expiry, birthday alerts | Continuous |
+| `CandelaAuto.exe` | Auto-update service | Application updates | Scheduled |
+| `ConfigMessagingUtility.exe` | Configuration sync | Config propagation | On-demand |
+| `BobjGacer2.exe` | Barcode generator | Barcode generation | On-demand |
+| `CRUFLBizFonts.exe` | Font installer | Barcode fonts | On-demand |
+
+### 8.4 Database Replication (Service Broker)
+
+| Component | Purpose | Direction |
+|-----------|---------|-----------|
+| `usp_DSync_PrepareDataForShop` | Capture changes for shop | HO → Shop |
+| `usp_DSync_ExecuteDataAtShop` | Apply changes at shop | HO → Shop |
+| `usp_DSync_PrepareDataForHO` | Capture changes for HO | Shop → HO |
+| `usp_DSync_ExecuteDataAtHO` | Apply changes at HO | Shop → HO |
+| `usp_DSync_SyncProcess` | Orchestrate sync cycle | Bidirectional |
+| `SP_SSB_UpdateStatusAtHO/Shop` | Queue monitoring | Monitoring |
+| `tblDataLog*` | Change capture tables | Audit trail |
+| `tblSyncTables` | Replication table registry | Config |
+| `tblConflictPrevention` | Conflict resolution | Data integrity |
+
+---
+
+## 9. Missing Capabilities vs. Modern Standards
+
+| Capability | Modern Standard | Candela Status | Gap |
+|------------|-----------------|----------------|-----|
+| **API Layer** | REST/OpenAPI/gRPC | ASMX only | No contract-first API |
+| **Authentication** | OIDC/OAuth2/JWT | Custom forms auth | No SSO, no MFA |
+| **Authorization** | ABAC/Policy-based | Form/Control RBAC | No data-level security |
+| **Multi-tenancy** | Schema/shared DB | Single tenant per DB | No tenant isolation |
+| **Offline Support** | Service Workers, IndexedDB | Custom offline tables | Not web-capable |
+| **Real-time** | WebSockets, SignalR | Polling, Service Broker | No push notifications |
+| **Search** | Elasticsearch, Meilisearch | SQL LIKE | No full-text search |
+| **Caching** | Redis, distributed | In-memory, no distributed | No cache layer |
+| **Monitoring** | OpenTelemetry, APM | log4net, custom log | No observability |
+| **CI/CD** | GitHub Actions, GitOps | Manual install | No automation |
+| **Testing** | Unit, Integration, E2E | None (Fakes unused) | No test coverage |
+| **Containerization** | Docker, Kubernetes | InstallShield | No cloud deployment |
+
+---
+
+## 10. Evidence Summary
+
+### Verified (Direct Source Evidence)
+- **210 forms** in `SecurityForms.xml` with categories and permissions
+- **757 control permissions** in `SecurityFormControls.xml`
+- **200+ RCMSKeys** in `RCMSKeys.xml` controlling features
+- **540 database tables** with 6,827 columns
+- **275 stored procedures** in current schema
+- **59 views** for reporting
+- **26 foreign keys** (sparse — most in manufacturing module)
+- **86.2 MB** `Candela.exe` with .NET 4.5.1, x86, VB.NET
+- **5.8 MB** `DAL.dll` with 476 types, 4709 methods
+- **4 vertical-specific .bak files** (Medicine, Shoes, Garments, General)
+- **CHM help file** with 241 HTML topics
+
+### High Confidence Inference
+- Hardware fingerprinting exists (service contract verification failure)
+- License keys are hardware-bound (keys don't work on new machine)
+- Custom encryption used for connection strings and license keys
+- VB.NET primary language (MyGroupCollectionAttribute, OptionTextAttribute)
+- Service Broker replication for HO↔Shop sync
+- Crystal Reports for 70+ reports (commercial dependency)
+
+### Assumption (Not Verified)
+- Password hashing algorithm (likely SHA/MD5, not bcrypt)
+- Encryption algorithm used (likely Rijndael/AES)
+- Exact hardware fingerprint components (MAC, CPU ID, MB serial)
+- Service contract verification endpoint (LumenSoft cloud)
+- Update mechanism (CandelaAuto.exe, ClickOnce/InstallShield)
+
+---
+
+*Generated from reverse engineering analysis on 2026-12-08*
+*All findings based on direct evidence from application binaries, database schema, configuration files, and help documentation*

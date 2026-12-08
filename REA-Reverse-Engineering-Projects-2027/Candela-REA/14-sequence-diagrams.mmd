@@ -1,0 +1,263 @@
+```mermaid
+sequenceDiagram
+    %% ============================================================
+    %% SEQUENCE DIAGRAM 1: SALES/POS WORKFLOW
+    %% ============================================================
+    participant C as Cashier
+    participant UI as POS Screen
+    participant BL as Business Logic
+    participant DAL as Data Access
+    participant DB as SQL Server
+    participant HW as POS Hardware
+
+    C->>UI: Scan/Enter Product
+    UI->>BL: Lookup Product Price
+    BL->>DAL: GetProductRate(productCode, shopId)
+    DAL->>DB: SELECT from vwRate / tblDefProductPrice
+    DB-->>DAL: Product Rate + Stock
+    DAL-->>BL: Rate + Available Stock
+    BL-->>UI: Display Item + Stock
+    UI->>BL: Add to Cart
+    BL-->>UI: Update Cart Total
+
+    C->>UI: Apply Discount
+    UI->>BL: ApplyDiscount(saleItems, customer, shop)
+    BL->>DAL: GetDiscountRules(shopId, customerType)
+    DAL->>DB: SELECT from tblDefDiscounts
+    DB-->>DAL: Discount Rules
+    DAL-->>BL: Rules
+    BL->>BL: Calculate Discount
+    BL-->>UI: Updated Total with Discount
+
+    C->>UI: Select Payment Mode
+    UI->>BL: ProcessPayment(saleId, payments)
+    BL->>DAL: SaveSale(saleData, lineItems)
+    DAL->>DB: INSERT tblSales, tblSalesLineItems
+    DB-->>DAL: Sale ID
+    DAL-->>BL: Sale ID
+    BL->>DAL: UpdateInventory(saleItems)
+    DAL->>DB: UPDATE tblShopProductInventory
+    DB-->>DAL: OK
+    BL->>DAL: PostGL(saleId)
+    DAL->>DB: INSERT tblGlVoucher, tblGlVoucherDetail
+    DB-->>DAL: Voucher ID
+    BL->>HW: Print Receipt
+    HW-->>BL: Print Complete
+    BL-->>UI: Sale Complete
+    UI-->>C: Show Invoice + Receipt
+```
+
+```mermaid
+sequenceDiagram
+    %% ============================================================
+    %% SEQUENCE DIAGRAM 2: PURCHASE/GRN WORKFLOW
+    %% ============================================================
+    participant PO as Purchase Officer
+    participant UI as GRN Screen
+    participant BL as Business Logic
+    participant DAL as Data Access
+    participant DB as SQL Server
+
+    PO->>UI: Select Supplier
+    UI->>BL: LoadSupplier(supplierId)
+    BL->>DAL: GetSupplierDetails(supplierId)
+    DAL->>DB: SELECT from tblDefSuppliers
+    DB-->>DAL: Supplier Details
+    DAL-->>BL: Supplier
+    BL-->>UI: Display Supplier Info
+
+    PO->>UI: Load PO (optional)
+    UI->>BL: LoadPO(poId)
+    BL->>DAL: GetPODetails(poId)
+    DAL->>DB: SELECT from tblPurchaseOrders, tblPurchaseOrderDetail
+    DB-->>DAL: PO with Items
+    DAL-->>BL: PO Data
+    BL-->>UI: Display PO Items in Grid
+
+    PO->>UI: Enter Received Qty
+    PO->>UI: Set Bill No/Date
+    PO->>UI: Click Save
+    UI->>BL: ProcessGRN(grnData)
+    BL->>DAL: SaveGRN(grnData, lineItems)
+    DAL->>DB: INSERT tblSupplierInvoice, tblSupplierInvoiceDetail
+    DB-->>DAL: Invoice ID
+    DAL-->>BL: Invoice ID
+    BL->>DAL: UpdateInventory(grnItems)
+    DAL->>DB: UPDATE tblShopProductInventory, tblProductItem
+    DB-->>DAL: OK
+    BL->>DAL: PostGL(grnId)
+    DAL->>DB: INSERT tblGlVoucher, tblGlVoucherDetail
+    DB-->>DAL: Voucher ID
+    BL->>DAL: UpdatePOStatus(poId)
+    DAL->>DB: UPDATE tblPurchaseOrders SET Po_Status='Closed'
+    DB-->>DAL: OK
+    BL-->>UI: GRN Saved
+    UI-->>PO: Show GRN Invoice
+```
+
+```mermaid
+sequenceDiagram
+    %% ============================================================
+    %% SEQUENCE DIAGRAM 3: STOCK TRANSFER (STR) WORKFLOW
+    %% ============================================================
+    participant SM as Store Manager
+    participant UI as STR Screen
+    participant BL as Business Logic
+    participant DAL as Data Access
+    participant DB as SQL Server
+
+    SM->>UI: Select STR Mode
+    UI->>BL: InitSTR(mode)
+    BL-->>UI: STR Form Ready
+
+    SM->>UI: Select Source Shop
+    SM->>UI: Select Dest Shop(s)
+    SM->>UI: Add Products (F1/F5)
+    UI->>BL: AddSTRItems(products)
+    BL->>DAL: GetProductStock(sourceShop, products)
+    DAL->>DB: SELECT from tblShopProductInventory
+    DB-->>DAL: Stock Levels
+    DAL-->>BL: Stock
+    BL-->>UI: Display with available qty
+
+    SM->>UI: Set Dispatch Qty
+    SM->>UI: Click Process STR
+    UI->>BL: ProcessSTR(strMaster, strItems)
+    BL->>DAL: SaveSTR(strMaster, strItems)
+    DAL->>DB: INSERT tblStrMaster, tblStrItems
+    DB-->>DAL: STR ID
+    DAL-->>BL: STR ID
+    BL->>DAL: UpdateSourceStock(sourceShop, items)
+    DAL->>DB: UPDATE tblShopProductInventory (subtract)
+    DB-->>DAL: OK
+    BL->>DAL: CreateInTransit(sourceShop, destShop, items)
+    DAL->>DB: UPDATE tblShopProductInventory (in_transit_qty+)
+    DB-->>DAL: OK
+    BL-->>UI: STR Dispatched
+
+    SM->>UI: Receive STR (Dest Shop)
+    UI->>BL: ReceiveSTR(strId, receivedQty)
+    BL->>DAL: UpdateReceivedQty(strId, receivedQty)
+    DAL->>DB: UPDATE tblStrItems (receive_quantity)
+    DB-->>DAL: OK
+    BL->>DAL: UpdateDestStock(destShop, items)
+    DAL->>DB: UPDATE tblShopProductInventory (add)
+    DB-->>DAL: OK
+    BL->>DAL: CloseSTR(strId)
+    DAL->>DB: UPDATE tblStrMaster SET status='Closed'
+    DB-->>DAL: OK
+    BL-->>UI: STR Received & Closed
+```
+
+```mermaid
+sequenceDiagram
+    %% ============================================================
+    %% SEQUENCE DIAGRAM 4: GENERAL LEDGER WORKFLOW
+    %% ============================================================
+    participant AC as Accountant
+    participant UI as Voucher Entry
+    participant BL as Business Logic
+    participant DAL as Data Access
+    participant DB as SQL Server
+
+    AC->>UI: Select Voucher Type
+    UI->>BL: InitVoucher(type)
+    BL-->>UI: Voucher Form Ready
+
+    AC->>UI: Enter Voucher Date
+    AC->>UI: Select GL Account (COA)
+    UI->>BL: LookupAccount(accountCode)
+    BL->>DAL: GetAccountDetails(accountCode)
+    DAL->>DB: SELECT from vwGLChartofAccount
+    DB-->>DAL: Account Details
+    DAL-->>BL: Account
+    BL-->>UI: Display Account Name
+
+    AC->>UI: Enter Debit/Credit Amount
+    AC->>UI: Add GL Line
+    AC->>UI: Click Post Voucher
+    UI->>BL: PostVoucher(voucherData)
+    BL->>BL: Validate Balance (Debit=Credit)
+    BL->>DAL: SaveVoucher(voucher, lines)
+    DAL->>DB: INSERT tblGlVoucher, tblGlVoucherDetail
+    DB-->>DAL: Voucher ID
+    DAL-->>BL: Voucher ID
+    BL->>DAL: PostToLedger(voucherId)
+    DAL->>DB: UPDATE tblGlVoucher SET status='Posted'
+    DB-->>DAL: OK
+    BL-->>UI: Voucher Posted
+    UI-->>AC: Show Voucher Number
+
+    AC->>UI: Period Close
+    UI->>BL: ClosePeriod(fyId, period)
+    BL->>DAL: GetOpeningBalances(fyId)
+    DAL->>DB: SELECT from usp_AccOpeningBalance
+    DB-->>DAL: Opening Balances
+    DAL-->>BL: Balances
+    BL->>DAL: CarryForwardBalances(fyId, nextPeriod)
+    DAL->>DB: INSERT tblGlDefFinancialYearStatus
+    DB-->>DAL: OK
+    BL->>DAL: ClosePeriod(fyId, period)
+    DAL->>DB: UPDATE tblGlDefFinancialYearStatus SET status='Closed'
+    DB-->>DAL: OK
+    BL-->>UI: Period Closed
+    UI-->>AC: Show Confirmation
+```
+
+```mermaid
+sequenceDiagram
+    %% ============================================================
+    %% SEQUENCE DIAGRAM 5: PHYSICAL AUDIT WORKFLOW
+    %% ============================================================
+    participant SM as Store Manager
+    participant UI as Audit Screen
+    participant BL as Business Logic
+    participant DAL as Data Access
+    participant DB as SQL Server
+
+    SM->>UI: Create Audit (Select Shop, Date, Scope)
+    UI->>BL: InitAudit(shopId, date, scope)
+    BL->>DAL: GetAuditProducts(shopId, scope)
+    DAL->>DB: SELECT from tblShopProductInventory
+    DB-->>DAL: Products to Audit
+    DAL-->>BL: Product List
+    BL-->>UI: Display Audit Grid
+
+    SM->>UI: Enter Counted Qty (Scanner/Grid)
+    UI->>BL: SaveAuditItem(auditId, productId, countedQty)
+    BL->>DAL: InsertAuditItem(auditId, productId, countedQty)
+    DAL->>DB: INSERT tblPhysicalInventoryItems
+    DB-->>DAL: OK
+    BL-->>UI: Saved
+
+    SM->>UI: Click Variance Analysis
+    UI->>BL: CalculateVariance(auditId)
+    BL->>DAL: GetVarianceData(auditId)
+    DAL->>DB: SELECT System_Qty vs Counted_Qty
+    DB-->>DAL: Variance Data
+    DAL-->>BL: Variances
+    BL-->>UI: Display Variance Report
+
+    SM->>UI: Click Implement Audit
+    UI->>BL: ImplementAudit(auditId)
+    BL->>DAL: PostAuditVariances(auditId)
+    DAL->>DB: UPDATE tblShopProductInventory (adjust qty)
+    DB-->>DAL: OK
+    BL->>DAL: PostGL(auditId)
+    DAL->>DB: INSERT tblGlVoucher (adjustment)
+    DB-->>DAL: Voucher ID
+    BL->>DAL: UpdateAuditStatus(auditId, 'Implemented')
+    DAL->>DB: UPDATE tblPhysicalInventoryChecks
+    DB-->>DAL: OK
+    BL-->>UI: Audit Implemented
+
+    SM->>UI: Click Reversal (if error)
+    UI->>BL: ReverseAudit(auditId)
+    BL->>DAL: ReverseAuditVariances(auditId)
+    DAL->>DB: RESTORE original qty
+    DB-->>DAL: OK
+    BL->>DAL: UpdateAuditStatus(auditId, 'Reversed')
+    DAL->>DB: UPDATE tblPhysicalInventoryChecks
+    DB-->>DAL: OK
+    BL-->>UI: Audit Reversed
+```

@@ -1,0 +1,33 @@
+Diff_Type TABLE_NAME COLUMN_NAME DATA_TYPE IS_NULLABLE CHARACTER_MAXIMUM_LENGTH NUMERIC_PRECISION NUMERIC_SCALE COLUMN_DEFAULT
+--------- ---------- ----------- --------- ----------- ------------------------ ----------------- ------------- --------------
+MISSING_IN_CURRENT tblCustomerAccountLedger Balance float YES NULL 53 NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger credit_amount float YES NULL 53 NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger debit_amount float YES NULL 53 NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger description varchar YES 250 NULL NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger Exchange_Rate numeric YES NULL 18 12 NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger member_id int YES NULL 10 0 NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger member_name varchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger member_no int YES NULL 10 0 NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger Payment_mode char YES 20 NULL NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger Reference nvarchar NO 50 NULL NULL NULL
+MISSING_IN_CURRENT tblCustomerAccountLedger voucher_type char YES 20 NULL NULL NULL
+MISSING_IN_CURRENT tblDefLineItems sort_order numeric YES NULL 10 0 NULL
+MISSING_IN_CURRENT tblDefProductPrice SyncDate datetime YES NULL NULL NULL NULL
+MISSING_IN_CURRENT tblDiscountTemplateMain LINE_ITEM nvarchar YES 500 NULL NULL NULL
+MISSING_IN_CURRENT tblFBRSalesLineItems product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblReportTemplateMain BASIC_ADVANCE_QUERY_TYPE_FLAG bit YES NULL NULL NULL NULL
+MISSING_IN_CURRENT tblSales Cust_name varchar YES 500 NULL NULL NULL
+MISSING_IN_CURRENT tblSales FBRResponseCode int YES NULL 10 0 NULL
+MISSING_IN_CURRENT tblSalesLineItems product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblSalesLineItemsAdvanceOrders product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblSalesLineItemsHistory product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblSalesLineItemsHolding product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblSalesLineItemsNPTill product_batch_no nvarchar YES 50 NULL NULL NULL
+MISSING_IN_CURRENT tblWebstoreSale CustomerNo nvarchar YES 20 NULL NULL NULL
+MISSING_IN_CURRENT vwCustomerAccountLedger ADDRESS varchar YES 250 NULL NULL NULL
+MISSING_IN_CURRENT vwCustomerAccountLedger COMPANYNAME varchar YES 250 NULL NULL NULL
+MISSING_IN_CURRENT vwCustomerAccountLedger Reference int YES NULL 10 0 NULL
+MISSING_IN_CURRENT vwCustomerOpeningBalance member_no int YES NULL 10 0 NULL
+MISSING_IN_CURRENT vwCustomerOpeningBalance Opening float YES NULL 53 NULL NULL
+
+(29 rows affected)

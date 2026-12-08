@@ -1,0 +1,133 @@
+```mermaid
+journey
+    title Customer Purchase Journey (POS)
+    section Arrival
+      Customer enters store: 5: Customer
+      Browse products: 4: Customer
+      Select items: 5: Customer
+    section POS Transaction
+      Approach cashier: 5: Customer
+      Cashier scans items: 5: Cashier
+      View itemized total: 5: Customer
+      Apply loyalty card: 4: Customer
+      Cashier applies discounts: 4: Cashier
+      View final total: 5: Customer
+    section Payment
+      Select payment mode: 5: Customer
+      Cash/Credit/Card: 5: Customer
+      Cashier processes payment: 5: Cashier
+      Receipt printed: 5: Cashier
+    section Completion
+      Receive receipt: 5: Customer
+      Receive loyalty points: 4: Customer
+      Exit store: 5: Customer
+
+    %% Pain points
+    section Pain Points
+      System slow: 2: Cashier
+      Discount not auto-applied: 3: Cashier
+      Printer jam: 2: Cashier
+```
+
+```mermaid
+journey
+    title Store Manager Daily Operations
+    section Morning
+      Open POS system: 5: Manager
+      Verify cash float: 4: Manager
+      Review overnight STR: 4: Manager
+      Check low stock alerts: 5: Manager
+      Assign staff shifts: 4: Manager
+    section Mid-Day
+      Process STR receipts: 4: Manager
+      Monitor POS performance: 3: Manager
+      Handle customer complaints: 3: Manager
+      Review inventory levels: 4: Manager
+    section End of Day
+      POS cash closing: 5: Manager
+      Reconcile cash: 5: Manager
+      Verify daily reports: 4: Manager
+      Initiate replication: 4: Manager
+      Secure cash: 5: Manager
+    section Pain Points
+      Manual cash counting: 2: Manager
+      Discrepancy investigation: 2: Manager
+      Manual STR processing: 3: Manager
+      Slow report generation: 3: Manager
+```
+
+```mermaid
+journey
+    title Area Manager Multi-Shop Oversight
+    section Daily Review
+      Review multi-shop dashboard: 5: Area Manager
+      Compare shop performance: 5: Area Manager
+      Check STR between shops: 4: Area Manager
+      Review commission calculations: 4: Area Manager
+    section Weekly
+      Consolidated sales report: 5: Area Manager
+      Inventory aging analysis: 4: Area Manager
+      Franchise commission review: 4: Area Manager
+      Staff performance review: 3: Area Manager
+    section Monthly
+      Commission settlement: 5: Area Manager
+      Inventory optimization: 4: Area Manager
+      Budget vs actual review: 4: Area Manager
+      Strategic planning: 4: Area Manager
+    section Pain Points
+      Manual consolidation: 2: Area Manager
+      Delayed replication data: 3: Area Manager
+      Commission disputes: 2: Area Manager
+      No real-time visibility: 2: Area Manager
+```
+
+```mermaid
+journey
+    title Head Office Admin - System Configuration
+    section Daily
+      Monitor replication status: 5: HO Admin
+      Check failed replications: 5: HO Admin
+      Review error logs: 4: HO Admin
+      Process license requests: 3: HO Admin
+    section Weekly
+      Deploy master data updates: 5: HO Admin
+      Configure new shop setup: 4: HO Admin
+      Update discount schemes: 4: HO Admin
+      Review security audit: 4: HO Admin
+    section Monthly
+      License renewals: 4: HO Admin
+      System backup verification: 5: HO Admin
+      Database maintenance: 4: HO Admin
+      Security audit: 4: HO Admin
+    section Pain Points
+      Manual license management: 2: HO Admin
+      Replication conflicts: 2: HO Admin
+      No centralized monitoring: 2: HO Admin
+      Hardware license binding: 1: HO Admin
+```
+
+```mermaid
+journey
+    title Accountant - Financial Close
+    section Daily
+      Verify daily GL posts: 5: Accountant
+      Reconcile cash/bank: 5: Accountant
+      Review voucher entries: 4: Accountant
+    section Monthly Close
+      Verify all vouchers posted: 5: Accountant
+      Run trial balance: 5: Accountant
+      Generate BS/PL/CF: 5: Accountant
+      Ageing reports: 5: Accountant
+      Tax calculations: 5: Accountant
+      Period close: 5: Accountant
+    section Quarterly/Yearly
+      Financial statements: 5: Accountant
+      Audit preparation: 5: Accountant
+      Tax filing: 5: Accountant
+      Budget vs actual: 4: Accountant
+    section Pain Points
+      Manual voucher verification: 2: Accountant
+      Slow report generation: 3: Accountant
+      No drill-down in reports: 3: Accountant
+      Manual ageing calculation: 2: Accountant
+```

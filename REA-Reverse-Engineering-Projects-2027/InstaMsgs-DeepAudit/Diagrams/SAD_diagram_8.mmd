@@ -1,0 +1,36 @@
+graph TB
+    subgraph "Edge"
+        WAF[WAF + DDoS]
+        ALB[ALB + TLS 1.3]
+    end
+    
+    subgraph "Gateway"
+        Kong[Kong + mTLS]
+        RateLimit[Rate Limiting]
+        Auth[OIDC Introspection]
+    end
+    
+    subgraph "Services"
+        Svc[Microservices]
+        RLS[PostgreSQL RLS]
+        Vault[Vault Secrets]
+    end
+    
+    subgraph "Data"
+        PG[(PostgreSQL)]
+        Redis[(Redis)]
+        CH[(ClickHouse)]
+        S3[(S3 + SSE-KMS)]
+    end
+    
+    WAF --> ALB
+    ALB --> Kong
+    Kong --> RateLimit
+    Kong --> Auth
+    Auth --> Svc
+    Svc --> RLS
+    Svc --> Vault
+    Svc --> PG
+    Svc --> Redis
+    Svc --> CH
+    Svc --> S3

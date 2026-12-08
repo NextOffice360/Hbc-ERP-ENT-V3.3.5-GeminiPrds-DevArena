@@ -1,0 +1,67 @@
+graph TB
+
+customer(["Customer<br/>End user messaging the business"])
+agent(["Agent<br/>Team member answering conversations"])
+admin(["Admin<br/>Business owner configuring workspace"])
+dev(["Developer<br/>Building integrations via API/Webhooks"])
+
+subgraph platform["Instamsgs Platform"]
+    web["Web App<br/>React SPA"]
+    desktop["Desktop Apps<br/>Windows/macOS via Tauri"]
+    mobile["Mobile Apps<br/>iOS/Android via React Native"]
+    ext["Browser Extensions<br/>Chrome/Firefox MV3"]
+    api_gw["API Gateway<br/>Kong/Traefik"]
+    auth["Identity Provider<br/>OIDC (Keycloak)"]
+    core["Core Services<br/>Microservices"]
+    plugin["Plugin Engine<br/>Module marketplace"]
+    wf["Workflow Engine<br/>Automations"]
+    notif["Notification Engine<br/>Email/Push/In-app"]
+    search["Search Engine<br/>Full-text + Vector"]
+    queue["Queue System<br/>RabbitMQ/Kafka"]
+    storage["File Storage<br/>S3/GCS"]
+    analytics["Analytics Engine<br/>ClickHouse"]
+    audit["Audit Engine<br/>Immutable logs"]
+end
+
+meta[("Meta (WhatsApp/IG/FB)<br/>Graph API")]
+telegram[("Telegram<br/>Bot API")]
+twilio[("SMS Providers<br/>Twilio/Plivo")]
+email[("Email Providers<br/>IMAP/SMTP")]
+google[("Google<br/>Places API, Calendar, OAuth")]
+shopify[("Shopify<br/>Admin API")]
+woocommerce[("WooCommerce<br/>REST API")]
+bigcommerce[("BigCommerce<br/>API")]
+social[("Social Platforms<br/>FB/IG/LI/TikTok/X APIs")]
+hubspot[("HubSpot<br/>OAuth API")]
+webhook_targets[("Webhook Consumers<br/>Zapier, Make, n8n, custom")]
+
+customer -->|"Messages via channels"| web
+agent -->|"Works in Inbox"| web
+admin -->|"Configures workspace"| web
+dev -->|"REST API / Webhooks"| api_gw
+web -->|"HTTPS"| api_gw
+desktop -->|"HTTPS"| api_gw
+mobile -->|"HTTPS"| api_gw
+ext -->|"HTTPS"| api_gw
+api_gw -->|"Token validation"| auth
+api_gw -->|"Routes requests"| core
+core -->|"Loads modules"| plugin
+core -->|"Executes automations"| wf
+core -->|"Sends notifications"| notif
+core -->|"Indexes/queries"| search
+core -->|"Async jobs"| queue
+core -->|"Files"| storage
+core -->|"Events"| analytics
+core -->|"Logs"| audit
+core -->|"WhatsApp/IG/FB"| meta
+core -->|"Bot API"| telegram
+core -->|"SMS"| twilio
+core -->|"IMAP/SMTP"| email
+core -->|"Places/Calendar"| google
+core -->|"Orders/Products"| shopify
+core -->|"Orders/Products"| woocommerce
+core -->|"Orders/Products"| bigcommerce
+core -->|"Posting"| social
+core -->|"Sync"| hubspot
+wf -->|"Webhooks"| webhook_targets
+notif -->|"Webhooks"| webhook_targets

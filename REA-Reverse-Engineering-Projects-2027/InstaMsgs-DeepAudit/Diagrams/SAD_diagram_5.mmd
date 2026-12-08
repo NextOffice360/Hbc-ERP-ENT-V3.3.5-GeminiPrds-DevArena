@@ -1,0 +1,30 @@
+sequenceDiagram
+    participant Trigger as Event Source
+    participant Queue
+    participant WorkflowEng as Workflow Engine
+    participant AutomationSvc as Automation Service
+    participant InboxSvc as Inbox Service
+    participant ContactSvc as Contacts Service
+    participant Channel as Channel Adapter
+    participant WebhookTarget as External Webhook
+
+    Trigger->>Queue: automation.trigger event
+    Queue->>WorkflowEng: Start run
+    WorkflowEng->>AutomationSvc: Load automation definition
+    loop For each step
+        WorkflowEng->>WorkflowEng: Evaluate conditions
+        alt Send Message
+            WorkflowEng->>InboxSvc: Create outbound message
+            InboxSvc->>Channel: Deliver via channel
+        else Wait
+            WorkflowEng->>WorkflowEng: Schedule resume (timer)
+        else Ask Question
+            WorkflowEng->>InboxSvc: Set conversation awaiting reply
+            Note right of WorkflowEng: Pauses run until reply
+        else Webhook
+            WorkflowEng->>WebhookTarget: POST with payload + signature
+        else Update Contact/Deal
+            WorkflowEng->>ContactSvc: Update fields/tags
+        end
+    end
+    WorkflowEng->>AutomationSvc: Mark run completed/failed

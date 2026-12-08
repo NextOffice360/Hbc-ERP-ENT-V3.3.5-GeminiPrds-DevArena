@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Admin
+    participant BroadcastSvc as Broadcast Service
+    participant Queue
+    participant NotificationEng as Notification Engine
+    participant Channel as Channel Adapter (WhatsApp/SMS/Email)
+    participant ContactSvc as Contacts Service
+    participant ReportsSvc as Reports Service
+
+    Admin->>BroadcastSvc: Create campaign (audience, message, schedule)
+    BroadcastSvc->>ContactSvc: Resolve audience (segments/groups/tags + consent)
+    ContactSvc-->>BroadcastSvc: Contact list
+    BroadcastSvc->>Queue: Enqueue campaign.send (batched)
+    loop For each batch
+        Queue->>NotificationEng: Process batch
+        NotificationEng->>Channel: Send via provider API
+        Channel-->>NotificationEng: Delivery receipt
+        NotificationEng->>ReportsSvc: Record sent/delivered/failed
+        NotificationEng->>Queue: Schedule next batch (throttle)
+    end
+    BroadcastSvc->>ReportsSvc: Campaign summary

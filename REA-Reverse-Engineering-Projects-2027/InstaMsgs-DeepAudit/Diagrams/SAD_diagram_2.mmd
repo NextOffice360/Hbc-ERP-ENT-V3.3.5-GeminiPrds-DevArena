@@ -1,0 +1,135 @@
+graph TB
+
+subgraph frontend["Frontend Applications"]
+    web_app["Web App<br/>React, TypeScript, Vite, TanStack Query<br/>SPA, PWA"]
+    win_app["Windows App<br/>Tauri, Rust, React<br/>Native desktop"]
+    mac_app["macOS App<br/>Tauri, Rust, React<br/>Native desktop"]
+    android_app["Android App<br/>React Native, Kotlin<br/>Play Store"]
+    ios_app["iOS App<br/>React Native, Swift<br/>App Store"]
+    chrome_ext["Chrome Extension<br/>Manifest V3, React<br/>Chrome Web Store"]
+    firefox_ext["Firefox Extension<br/>Manifest V3, React<br/>AMO"]
+end
+
+subgraph gateway["API Gateway"]
+    kong["Kong Gateway<br/>Lua/Go<br/>Auth, Rate limit, Routing, SSL termination"]
+end
+
+subgraph identity["Identity"]
+    keycloak["Keycloak<br/>Java<br/>OIDC, SSO, MFA, User federation"]
+end
+
+subgraph core_svcs["Core Microservices"]
+    svc_workspace["Workspace Service<br/>Node.js/TS<br/>Workspaces, memberships, plans"]
+    svc_channel["Channel Service<br/>Node.js/TS<br/>Channel configs, health, webhooks"]
+    svc_kb["Knowledge Base Service<br/>Node.js/TS + Python<br/>Docs, chunks, embeddings, RAG"]
+    svc_assistant["Assistant Service<br/>Node.js/TS<br/>Assistants, tones, fallback"]
+    svc_inbox["Inbox Service<br/>Node.js/TS<br/>Conversations, messages, handlers"]
+    svc_escalation["Escalation Service<br/>Node.js/TS<br/>Rules, thresholds, notifications"]
+    svc_contacts["Contacts Service<br/>Node.js/TS<br/>Contacts, groups, tags, fields, segments"]
+    svc_deals["Deals Service<br/>Node.js/TS<br/>Pipelines, stages, deals, forecasts"]
+    svc_leadfinder["Lead Finder Service<br/>Node.js/TS<br/>Google Places, scoring, credits"]
+    svc_reports["Reports Service<br/>Node.js/TS + ClickHouse<br/>Aggregations, exports"]
+    svc_askdata["Ask Your Data Service<br/>Node.js/TS + Python<br/>NL → SQL/summaries"]
+    svc_notifications["Notifications Service<br/>Node.js/TS<br/>Bell, email, push"]
+    svc_settings["Settings Service<br/>Node.js/TS<br/>Workspace settings, labels, alerts"]
+    svc_media["Media Service<br/>Node.js/TS<br/>Upload, storage, picker, CDN"]
+    svc_templates["WhatsApp Templates Service<br/>Node.js/TS<br/>Draft, submit, sync, approval"]
+    svc_broadcast["Broadcast Service<br/>Node.js/TS<br/>Campaigns, audiences, sending"]
+    svc_autoreply["Auto Reply Service<br/>Node.js/TS<br/>Keyword, welcome, OOH rules"]
+    svc_automation["Automation Service<br/>Node.js/TS + Go<br/>Canvas, triggers, steps, runs"]
+    svc_leadforms["Lead Forms Service<br/>Node.js/TS<br/>Forms, WhatsApp Flows"]
+    svc_whatsapp_links["WhatsApp Links Service<br/>Node.js/TS<br/>Links, QR, tracking"]
+    svc_leadads["Meta Lead Ads Service<br/>Node.js/TS<br/>FB/IG lead → contact"]
+    svc_stores["Online Stores Service<br/>Node.js/TS<br/>Shopify/Woo/BigCommerce/EDD sync"]
+    svc_social["Social Media Service<br/>Node.js/TS<br/>Multi-platform posting, calendar"]
+    svc_webhooks["Webhooks Service<br/>Node.js/TS<br/>Endpoints, events, delivery, retry"]
+    svc_api["API Gateway Service<br/>Node.js/TS<br/>Token management, abilities, OpenAPI"]
+    svc_hubspot["HubSpot Service<br/>Node.js/TS<br/>OAuth, contact/deal sync"]
+    svc_booking["Booking Service<br/>Node.js/TS<br/>Services, calendars, slots, reminders"]
+end
+
+subgraph platform_infra["Platform Infrastructure"]
+    plugin_engine["Plugin Engine<br/>Node.js/TS<br/>Module lifecycle, hooks, events, marketplace"]
+    workflow_engine["Workflow Engine<br/>Go<br/>Automation execution, scheduling, state machine"]
+    notification_engine["Notification Engine<br/>Node.js/TS<br/>Templates, providers, batching"]
+    search_engine["Search Engine<br/>Node.js/TS + MeiliSearch<br/>Full-text, filters, facets"]
+    vector_db["Vector Database<br/>pgvector / Pinecone<br/>Embeddings storage & ANN search"]
+    queue["Message Queue<br/>RabbitMQ / Kafka<br/>Async jobs, event bus"]
+    cache["Cache<br/>Redis Cluster<br/>Sessions, rate limits, transient data"]
+    object_storage["Object Storage<br/>S3 / GCS<br/>Files, media, exports"]
+    analytics_db["Analytics DB<br/>ClickHouse<br/>Events, metrics, reports"]
+    audit_log["Audit Log<br/>PostgreSQL + Immutable<br/>Append-only activity log"]
+    primary_db["Primary Database<br/>PostgreSQL 15+<br/>Transactional data, multi-tenant"]
+end
+
+web_app -->|"HTTPS/REST"| kong
+win_app -->|"HTTPS/REST"| kong
+mac_app -->|"HTTPS/REST"| kong
+android_app -->|"HTTPS/REST"| kong
+ios_app -->|"HTTPS/REST"| kong
+chrome_ext -->|"HTTPS/REST"| kong
+firefox_ext -->|"HTTPS/REST"| kong
+kong -->|"OIDC"| keycloak
+kong -->|"gRPC/REST"| svc_workspace
+kong -->|"gRPC/REST"| svc_channel
+kong -->|"gRPC/REST"| svc_kb
+kong -->|"gRPC/REST"| svc_assistant
+kong -->|"gRPC/REST"| svc_inbox
+kong -->|"gRPC/REST"| svc_escalation
+kong -->|"gRPC/REST"| svc_contacts
+kong -->|"gRPC/REST"| svc_deals
+kong -->|"gRPC/REST"| svc_leadfinder
+kong -->|"gRPC/REST"| svc_reports
+kong -->|"gRPC/REST"| svc_askdata
+kong -->|"gRPC/REST"| svc_notifications
+kong -->|"gRPC/REST"| svc_settings
+kong -->|"gRPC/REST"| svc_media
+kong -->|"gRPC/REST"| svc_templates
+kong -->|"gRPC/REST"| svc_broadcast
+kong -->|"gRPC/REST"| svc_autoreply
+kong -->|"gRPC/REST"| svc_automation
+kong -->|"gRPC/REST"| svc_leadforms
+kong -->|"gRPC/REST"| svc_whatsapp_links
+kong -->|"gRPC/REST"| svc_leadads
+kong -->|"gRPC/REST"| svc_stores
+kong -->|"gRPC/REST"| svc_social
+kong -->|"gRPC/REST"| svc_webhooks
+kong -->|"gRPC/REST"| svc_api
+kong -->|"gRPC/REST"| svc_hubspot
+kong -->|"gRPC/REST"| svc_booking
+
+svc_kb -->|"pgvector/Pinecone"| vector_db
+svc_kb -->|"S3"| object_storage
+svc_automation -->|"gRPC"| workflow_engine
+svc_broadcast -->|"gRPC"| notification_engine
+svc_notifications -->|"gRPC"| notification_engine
+svc_webhooks -->|"AMQP"| queue
+svc_automation -->|"AMQP"| queue
+svc_inbox -->|"gRPC"| search_engine
+svc_contacts -->|"gRPC"| search_engine
+svc_reports -->|"SQL"| analytics_db
+svc_askdata -->|"SQL"| analytics_db
+plugin_engine -->|"SQL"| primary_db
+workflow_engine -->|"SQL"| primary_db
+notification_engine -->|"SQL"| primary_db
+search_engine -->|"SQL"| primary_db
+vector_db -->|"SQL"| primary_db
+queue -->|"SQL"| primary_db
+cache -->|"SQL"| primary_db
+object_storage -->|"SQL"| primary_db
+analytics_db -->|"SQL"| primary_db
+audit_log -->|"SQL"| primary_db
+
+svc_channel -->|"HTTPS/Graph API"| meta
+svc_channel -->|"HTTPS/Bot API"| telegram
+svc_channel -->|"HTTPS/REST"| twilio
+svc_channel -->|"IMAP/SMTP"| email
+svc_leadfinder -->|"HTTPS/Places API"| google
+svc_booking -->|"HTTPS/Calendar API"| google
+svc_stores -->|"HTTPS/Admin API"| shopify
+svc_stores -->|"HTTPS/REST"| woocommerce
+svc_stores -->|"HTTPS/REST"| bigcommerce
+svc_social -->|"HTTPS/OAuth"| social
+svc_hubspot -->|"HTTPS/OAuth"| hubspot
+svc_webhooks -->|"HTTPS/POST"| webhook_targets
+workflow_engine -->|"HTTPS/POST"| webhook_targets

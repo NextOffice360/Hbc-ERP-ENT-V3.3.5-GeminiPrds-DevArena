@@ -1,0 +1,81 @@
+graph TB
+    %% Nodes
+    USER[User]
+    WORKSPACE[Workspace]
+    WORKSPACE_MEMBERSHIP[Workspace Membership]
+    CHANNEL[Channel]
+    KNOWLEDGE_BASE[Knowledge Base]
+    CONTACT[Contact]
+    CONVERSATION[Conversation]
+    DEAL[Deal]
+    PIPELINE[Pipeline]
+    AUTOMATION[Automation]
+    CAMPAIGN[Campaign]
+    WEBHOOK_ENDPOINT[Webhook Endpoint]
+    API_TOKEN[API Token]
+    MEDIA_FILE[Media File]
+    STORE_CONNECTION[Store Connection]
+    SOCIAL_ACCOUNT[Social Account]
+    BOOKING_SERVICE[Booking Service]
+    BOOKING_CALENDAR[Booking Calendar]
+    ASSISTANT[Assistant]
+    AUTO_REPLY[Auto Reply]
+    LEAD_FORM[Lead Form]
+    TAG[Tag]
+    CONTACT_GROUP[Contact Group]
+    CONTACT_FIELD_VALUE[Contact Field Value]
+    ORDER[Order]
+    BOOKING[Booking]
+    MESSAGE[Message]
+    CONVERSATION_LABEL[Conversation Label]
+    CHUNK[Chunk]
+    EMBEDDING[Embedding]
+    DOCUMENT[Document]
+    STAGE[Stage]
+
+    %% Relationships
+    USER -->|has| WORKSPACE_MEMBERSHIP
+    WORKSPACE -->|has| WORKSPACE_MEMBERSHIP
+    WORKSPACE -->|has| CHANNEL
+    WORKSPACE -->|has| KNOWLEDGE_BASE
+    WORKSPACE -->|has| CONTACT
+    WORKSPACE -->|has| CONVERSATION
+    WORKSPACE -->|has| DEAL
+    WORKSPACE -->|has| PIPELINE
+    WORKSPACE -->|has| AUTOMATION
+    WORKSPACE -->|has| CAMPAIGN
+    WORKSPACE -->|has| WEBHOOK_ENDPOINT
+    WORKSPACE -->|has| API_TOKEN
+    WORKSPACE -->|has| MEDIA_FILE
+    WORKSPACE -->|has| STORE_CONNECTION
+    WORKSPACE -->|has| SOCIAL_ACCOUNT
+    WORKSPACE -->|has| BOOKING_SERVICE
+    WORKSPACE -->|has| BOOKING_CALENDAR
+    
+    CHANNEL -->|has| CONVERSATION
+    CHANNEL -->|uses| ASSISTANT
+    CHANNEL -->|has| AUTO_REPLY
+    CHANNEL -->|attached_to| LEAD_FORM
+    CHANNEL -->|linked_to| STORE_CONNECTION
+    
+    KNOWLEDGE_BASE -->|has| DOCUMENT
+    KNOWLEDGE_BASE -->|used_by| ASSISTANT
+    KNOWLEDGE_BASE -->|attached_to| LEAD_FORM
+    
+    DOCUMENT -->|has| CHUNK
+    CHUNK -->|has| EMBEDDING
+    
+    CONTACT -->|has| CONVERSATION
+    CONTACT -->|has| DEAL
+    CONTACT -->|tagged_with| TAG
+    CONTACT -->|belongs_to| CONTACT_GROUP
+    CONTACT -->|has| CONTACT_FIELD_VALUE
+    CONTACT -->|has| ORDER
+    CONTACT -->|has| BOOKING
+    
+    CONVERSATION -->|has| MESSAGE
+    CONVERSATION -->|has| CONVERSATION_LABEL
+    CONVERSATION -->|linked_to| DEAL
+    
+    PIPELINE -->|has| STAGE
+    STAGE -->|contains| DEAL

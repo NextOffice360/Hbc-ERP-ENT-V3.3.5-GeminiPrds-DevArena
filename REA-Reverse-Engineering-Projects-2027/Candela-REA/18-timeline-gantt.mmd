@@ -1,0 +1,89 @@
+```mermaid
+gantt
+    title Candela RMS Modernization - Phased Rebuild Plan (18 Months)
+    dateFormat YYYY-MM-DD
+    axisFormat %b %Y
+
+    section Phase 0: Foundation
+    Infrastructure Setup (K8s, PG, RabbitMQ, Redis)    :p0a, 2026-12-08, 14d
+    CI/CD Pipelines (GitHub Actions, GitOps)           :p0b, after p0a, 14d
+    Domain Modeling (Event Storming Workshops)           :p0c, after p0b, 14d
+    Auth/Z Service (IdentityServer, Tenancy)            :p0d, after p0c, 14d
+    Event Bus Contracts (RabbitMQ, MassTransit)         :p0e, after p0d, 14d
+    Observability Stack (OTel, Prometheus, Grafana)     :p0f, after p0e, 7d
+    Testing Framework (xUnit, Testcontainers)           :p0g, after p0f, 7d
+    Phase 0 Gate - Platform Ready                       :milestone, after p0g, 0d
+
+    section Phase 1: Core Retail Engine
+    Product Catalog Module                              :p1a, after p0g, 21d
+    Inventory Management Module                         :p1b, after p1a, 21d
+    Sales/POS Module                                    :p1c, after p1b, 21d
+    Purchasing Module (PO, GRN, Supplier)               :p1d, after p1c, 21d
+    Integration Testing (End-to-End)                   :p1e, after p1d, 14d
+    Phase 1 Gate - Single-Shop Operational             :milestone, after p1e, 0d
+
+    section Phase 2: Multi-Shop & Financials
+    Multi-Shop & STR (all modes)                       :p2a, after p1e, 21d
+    General Ledger (4-level COA, Vouchers, Close)      :p2b, after p2a, 21d
+    CRM & Loyalty (Points, Cards, Communications)       :p2c, after p2b, 14d
+    Reporting Engine (QuestPDF, Scheduling)             :p2d, after p2c, 14d
+    Admin & Security (RBAC, Audit, Config)             :p2e, after p2d, 14d
+    Phase 2 Gate - Full HO/Shop Parity                 :milestone, after p2e, 0d
+
+    section Phase 3: Vertical Modules
+    Garments/Apparel Module                            :p3a, after p2e, 14d
+    Pharmacy/Medicine Module                           :p3b, after p3a, 14d
+    Manufacturing Module (WO, BOM, Costing)             :p3c, after p3b, 14d
+    Restaurant Module (Tables, KDS, Delivery)          :p3d, after p3c, 14d
+    Tourism/Franchise Module                           :p3e, after p3d, 14d
+    Phase 3 Gate - All Verticals Operational           :milestone, after p3e, 0d
+
+    section Phase 4: Migration & Cutover
+    Data Migration Tooling (ETL)                        :p4a, after p3e, 14d
+    Full Migration Dry Run                             :p4b, after p4a, 14d
+    Parallel Run (3 months shadow)                    :p4c, after p4b, 84d
+    User Acceptance Testing                            :p4d, after p4c, 14d
+    Cutover Weekend                                    :p4e, after p4d, 7d
+    Hypercare (Intensive Monitoring)                   :p4f, after p4e, 21d
+    Legacy Decommission                                :p4g, after p4f, 7d
+    Phase 4 Gate - Production Live                     :milestone, after p4g, 0d
+
+    section Phase 5: Post-Launch
+    Web/Mobile POS Rollout                             :p5a, after p4g, 30d
+    SaaS Multi-tenant Launch                           :p5b, after p5a, 30d
+    AI/ML Analytics Integration                        :p5c, after p5b, 30d
+    Marketplace Plugin Ecosystem                       :p5d, after p5c, 30d
+```
+
+```mermaid
+gantt
+    title Database Migration Execution Plan (18 Months)
+    dateFormat YYYY-MM-DD
+    axisFormat %b %Y
+
+    section Pre-Migration
+    Backup Legacy Database                             :a1, 2026-12-08, 1d
+    Stop Application Connections                       :a2, after a1, 1d
+    Validate Row Counts                                :a3, after a2, 1d
+    Record Baseline Checksums                          :a4, after a3, 1d
+
+    section Schema Migration
+    Create 51 New Tables                               :b1, after a4, 3d
+    Add 1069 New Columns                               :b2, after b1, 3d
+    Change 21 Data Types                               :b3, after b2, 2d
+    Restructure Ledger Table                           :b4, after b3, 2d
+    Create Views/Procedures                             :b5, after b4, 3d
+    Run Validation Queries                             :b6, after b5, 1d
+
+    section Data Migration
+    ETL Legacy Data to PostgreSQL                      :c1, after b6, 30d
+    Data Quality Validation                            :c2, after c1, 14d
+    Reconciliation & Testing                           :c3, after c2, 14d
+
+    section Cutover
+    Parallel Run (3 months)                            :d1, after c3, 90d
+    User Acceptance Testing                            :d2, after d1, 14d
+    Production Cutover Weekend                         :d3, after d2, 3d
+    Hypercare (4 weeks)                                :d4, after d3, 28d
+    Legacy Decommission                                :d5, after d4, 7d
+```

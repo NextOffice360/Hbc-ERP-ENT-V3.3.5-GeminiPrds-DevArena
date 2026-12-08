@@ -1,0 +1,181 @@
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% DATA FLOW DIAGRAM - LEVEL 0 (CONTEXT)
+    %% ============================================================
+    Customer([Customer]) -->|Purchase Request| SALES
+    Supplier([Supplier]) -->|PO/GRN| PURCHASING
+    HO([Head Office]) -->|Master Data/Config| SYSTEM
+    Shop([Shop]) -->|Local Ops| SYSTEM
+    Bank([Bank/Payment Gateway]) -->|Payments| SALES
+    TaxAuth([Tax Authority]) -->|Compliance| SYSTEM
+    SMS([SMS Gateway]) -->|Alerts| SYSTEM
+    Email([Email Server]) -->|Notifications| SYSTEM
+    FTP([FTP Server]) -->|File Exchange| SYSTEM
+    SAP([SAP ERP]) -->|Integration| SYSTEM
+    WebStore([Web Store]) -->|Integration| SYSTEM
+
+    subgraph SYSTEM[Candela RMS System]
+        SALES[Sales & POS Process]
+        INVENTORY[Inventory Management]
+        PURCHASING[Purchasing Process]
+        GL[General Ledger]
+        CRM[Customer Management]
+        REPORTING[Reporting Engine]
+        REPLICATION[Replication Engine]
+        SECURITY[Security & Config]
+        MFG[Manufacturing]
+        RESTAURANT[Restaurant Ops]
+    end
+
+    SALES --> INVENTORY
+    SALES --> GL
+    SALES --> CRM
+    PURCHASING --> INVENTORY
+    PURCHASING --> GL
+    INVENTORY --> GL
+    GL --> REPORTING
+    CRM --> SALES
+    CRM --> REPORTING
+    SALES --> REPORTING
+    INVENTORY --> REPORTING
+    PURCHASING --> REPORTING
+    SYSTEM --> REPLICATION
+    REPLICATION --> HO
+    REPLICATION --> Shop
+    SECURITY --> ALL
+
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef store fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class SALES,INVENTORY,PURCHASING,GL,CRM,REPORTING,REPLICATION,SECURITY,MFG,RESTAURANT process
+    class HO,Shop,Customer,Supplier,Bank,TaxAuth,SMS,Email,FTP,SAP,WebStore external
+```
+
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% DATA FLOW DIAGRAM - LEVEL 1 (SALES PROCESS)
+    %% ============================================================
+    Customer -->|Items + Payment| SALES_ENTRY
+    Inventory([Inventory DB]) -.->|Stock Check| SALES_ENTRY
+    CustomerDB([Customer DB]) -.->|Lookup| SALES_ENTRY
+    DiscountRules([Discount Rules]) -.->|Discount| SALES_ENTRY
+
+    subgraph SALES_PROCESS[Sales Process]
+        SALES_ENTRY[Sales Entry / POS Screen]
+        DISCOUNT[Discount Engine]
+        TAX[Tax Calculator]
+        PAYMENT[Payment Processor]
+        INVOICE[Invoice Generator]
+        STOCK_UPDATE[Inventory Updater]
+        GL_POST[GL Poster]
+    end
+
+    SALES_ENTRY -->|Items + Customer| DISCOUNT
+    DISCOUNT -->|Discounted Items| TAX
+    TAX -->|Taxed Items| PAYMENT
+    PAYMENT -->|Paid Invoice| INVOICE
+    INVOICE -->|Sale Data| STOCK_UPDATE
+    INVOICE -->|Sale Data| GL_POST
+
+    STOCK_UPDATE --> Inventory
+    STOCK_UPDATE -->|Stock Movement| InventoryLog[(Inventory Log)]
+    GL_POST --> GL[(General Ledger)]
+    GL_POST -->|Voucher| VoucherLog[(Voucher Log)]
+
+    InvoiceDB[(Invoice DB)] -.->|Store| INVOICE
+    CustomerDB -.->|Points Update| CRM[Customer Management]
+    POSHardware([POS Hardware]) -.->|Print Receipt| INVOICE
+
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef store fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class SALES_ENTRY,DISCOUNT,TAX,PAYMENT,INVOICE,STOCK_UPDATE,GL_POST process
+    class Inventory,CustomerDB,InventoryLog,VoucherLog,InvoiceDB,GL store
+    class Customer,POSHardware external
+```
+
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% DATA FLOW DIAGRAM - LEVEL 1 (INVENTORY/STR PROCESS)
+    %% ============================================================
+    SourceShop([Source Shop]) --> STR_INIT
+    DestShop([Dest Shop]) --> STR_INIT
+    Products([Product Master]) -.->|Product Data| STR_INIT
+
+    subgraph STR_PROCESS[Stock Transfer Process]
+        STR_INIT[STR Initialization]
+        DISPATCH[Dispatch Processor]
+        IN_TRANSIT[In-Transit Tracker]
+        RECEIVE[Receive Processor]
+        CLOSE[STR Closure]
+    end
+
+    SourceShop -->|Dispatch Qty| STR_INIT
+    STR_INIT -->|STR Master| DispatchDB[(STR Master DB)]
+    STR_INIT -->|STR Items| ItemDB[(STR Item DB)]
+
+    DispatchDB -.->|Dispatch Qty| DISPATCH
+    DISPATCH -->|Update Source Stock| StockDB[(Shop Inventory)]
+    DISPATCH -->|In-Transit Qty| InTransitDB[(In-Transit DB)]
+
+    InTransitDB -.->|In-Transit Data| IN_TRANSIT
+    IN_TRANSIT -.->|Tracking| TrackingLog[(Tracking Log)]
+
+    DestShop -->|Receive Qty| RECEIVE
+    RECEIVE -->|Update Dest Stock| StockDB
+    RECEIVE -->|Clear In-Transit| InTransitDB
+    RECEIVE -->|Close STR| CLOSE
+    CLOSE -->|Close STR| STRMasterDB[(STR Master DB)]
+
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef store fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class STR_INIT,DISPATCH,IN_TRANSIT,RECEIVE,CLOSE process
+    class StockDB,InTransitDB,STRMasterDB,DispatchDB store
+    class SourceShop,DestShop external
+```
+
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% DATA FLOW DIAGRAM - LEVEL 1 (REPLICATION/SYNC)
+    %% ============================================================
+    HO([Head Office]) -.->|Config Changes| HO_PREPARE
+    Shop([Shop]) -.->|Local Changes| SHOP_PREPARE
+
+    subgraph REPLICATION[Replication Engine]
+        HO_PREPARE[Prepare HO Data for Shop]
+        SHOP_PREPARE[Prepare Shop Data for HO]
+        SSB[Service Broker Queues]
+        HO_EXEC[Execute at Shop]
+        SHOP_EXEC[Execute at HO]
+        CONFLICT[Conflict Resolver]
+        MONITOR[Queue Monitor]
+    end
+
+    HO -->|Changes| HO_PREPARE
+    HO_PREPARE -->|DataLog| SSB
+    SSB -.->|Queue| SHOP_EXEC
+    SHOP_EXEC -->|Apply Changes| ShopDB[(Shop DB)]
+    ShopDB -->|Status| SSB
+
+    Shop -->|Local Changes| SHOP_PREPARE
+    SHOP_PREPARE -->|DataLog| SSB
+    SSB -.->|Queue| HO_EXEC
+    HO_EXEC -->|Apply Changes| HODB[(HO DB)]
+    HODB -->|Status| SSB
+
+    SSB -.->|Conflicts| CONFLICT
+    CONFLICT -->|Resolution| ConflictDB[(Conflict DB)]
+    SSB -.->|Queue Status| MONITOR
+
+    classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef store fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class HO_PREPARE,SHOP_PREPARE,HO_EXEC,SHOP_EXEC,CONFLICT,MONITOR process
+    class HO,Shop,InTransitDB,ShopDB,HODB,ConflictDB store
+    class HO,Shop external
+```

@@ -1,0 +1,66 @@
+graph TB
+
+subgraph aws["AWS Account<br/>Cloud Provider"]
+    subgraph vpc["VPC (Multi-AZ)<br/>"]
+        subgraph eks["EKS Cluster<br/>Kubernetes 1.28+"]
+            ingress["ALB Ingress Controller<br/>Kubernetes"]
+            cert_manager["cert-manager<br/>Kubernetes"]
+            external_dns["ExternalDNS<br/>Kubernetes"]
+            
+            subgraph system_ns["system namespace<br/>"]
+                kong["Kong Gateway<br/>Deployment, HPA"]
+                keycloak["Keycloak<br/>StatefulSet, PG"]
+                redis["Redis Cluster<br/>Operator, 6 nodes"]
+                rabbitmq["RabbitMQ<br/>Operator, quorum queues"]
+                clickhouse["ClickHouse<br/>StatefulSet, Keeper"]
+                minio["MinIO / S3<br/>Operator, erasure coding"]
+            end
+            
+            subgraph data_ns["data namespace<br/>"]
+                pg_primary["PostgreSQL Primary<br/>CloudNativePG, 3 replicas"]
+                pg_replica["PostgreSQL Replica<br/>Read pool"]
+                pgvector["pgvector Extension<br/>On primary"]
+                debezium["Debezium Connect<br/>CDC to ClickHouse"]
+            end
+            
+            subgraph app_ns["app namespace<br/>"]
+                workspace_svc["Workspace Service<br/>Deployment, HPA"]
+                channel_svc["Channel Service<br/>Deployment, HPA"]
+                kb_svc["Knowledge Base Service<br/>Deployment, HPA"]
+                assistant_svc["Assistant Service<br/>Deployment, HPA"]
+                inbox_svc["Inbox Service<br/>Deployment, HPA"]
+                contacts_svc["Contacts Service<br/>Deployment, HPA"]
+                deals_svc["Deals Service<br/>Deployment, HPA"]
+                reports_svc["Reports Service<br/>Deployment, HPA"]
+                automation_svc["Automation Service<br/>Deployment, HPA"]
+                broadcast_svc["Broadcast Service<br/>Deployment, HPA"]
+                media_svc["Media Service<br/>Deployment, HPA"]
+                plugin_engine["Plugin Engine<br/>Deployment, HPA"]
+                workflow_eng["Workflow Engine (Go)<br/>Deployment, HPA"]
+                notification_eng["Notification Engine<br/>Deployment, HPA"]
+                search_eng["Search Engine (MeiliSearch)<br/>StatefulSet"]
+                vector_db["Pinecone (optional)<br/>Managed service"]
+            end
+        end
+        
+        subgraph rds["RDS (Backup/DR)<br/>Cross-region read replica"]
+        end
+        subgraph s3["S3 (Objects)<br/>Standard + IA + Glacier"]
+        end
+        subgraph cloudfront["CloudFront CDN<br/>Static assets, media"]
+        end
+        subgraph waf["WAF<br/>Rate limiting, bot protection"]
+        end
+        subgraph route53["Route 53<br/>DNS, health checks"]
+        end
+    end
+end
+
+subgraph github["GitHub<br/>CI/CD, Actions"]
+end
+subgraph argo["ArgoCD<br/>GitOps deployment"]
+end
+subgraph datadog["Datadog / Grafana Cloud<br/>Observability"]
+end
+subgraph pagerduty["PagerDuty<br/>Alerting"]
+end

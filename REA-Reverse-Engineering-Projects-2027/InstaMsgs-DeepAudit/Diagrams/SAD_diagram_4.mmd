@@ -1,0 +1,34 @@
+sequenceDiagram
+    participant Customer
+    participant Meta
+    participant Webhook as Channel Webhook
+    participant Queue
+    participant InboxSvc as Inbox Service
+    participant ContactSvc as Contacts Service
+    participant KBSvc as Knowledge Base Service
+    participant AssistantSvc as Assistant Service
+    participant WorkflowEng as Workflow Engine
+    participant SearchEng as Search Engine
+    participant WS as WebSocket Gateway
+    participant AgentUI as Agent UI
+
+    Customer->>Meta: Sends WhatsApp message
+    Meta->>Webhook: POST /webhook/whatsapp
+    Webhook->>Queue: Enqueue message.raw (outbox)
+    Queue->>InboxSvc: Process message
+    InboxSvc->>ContactSvc: Find/create contact
+    InboxSvc->>InboxSvc: Create conversation/message
+    InboxSvc->>SearchEng: Index message
+    InboxSvc->>AssistantSvc: Get assistant for channel
+    AssistantSvc->>KBSvc: Retrieve chunks (vector search)
+    KBSvc->>AssistantSvc: Top-K chunks + confidence
+    AssistantSvc->>InboxSvc: AI reply (or escalation)
+    alt AI answers
+        InboxSvc->>Meta: Send reply via Graph API
+        InboxSvc->>WS: Broadcast update
+        WS->>AgentUI: Real-time update
+    else Escalation
+        InboxSvc->>WorkflowEng: Trigger escalation automation
+        InboxSvc->>NotificationEng: Notify agents
+        InboxSvc->>WS: Broadcast update
+    end

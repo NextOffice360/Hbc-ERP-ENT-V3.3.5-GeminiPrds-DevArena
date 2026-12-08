@@ -1,0 +1,305 @@
+```mermaid
+graph TD
+    %% ============================================================
+    %% CANDELA RMS - ENTITY RELATIONSHIP DIAGRAM (MERMAID GRAPH)
+    %% Source: Reverse engineered from Candela_Legacy_Prod & Candela_Current_App
+    %% Date: 2026-12-08
+    %% ============================================================
+
+    %% ============================================================
+    %% CORE RETAIL ENTITIES
+    %% ============================================================
+
+    SHOP -->|has| SHOP_INVENTORY
+    SHOP -->|generates| SALE
+    SHOP -->|issues| PURCHASE_ORDER
+    SHOP -->|source_dest| STOCK_TRANSFER
+    SHOP -->|employs| SHOP_EMPLOYEE
+    SHOP -->|closes| CASH_CLOSING
+    SHOP -->|configures| SHOP_CONFIG
+    SHOP -->|accounts| SHOP_ACCOUNT
+    SHOP -->|home_shop| MEMBER
+    SHOP_GROUP -->|has| SHOP
+
+    PRODUCT -->|priced_by| PRODUCT_PRICE
+    PRODUCT -->|stocked_in| PRODUCT_INVENTORY
+    PRODUCT -->|identified_by| PRODUCT_BARCODE
+    PRODUCT -->|has| PRODUCT_ATTRIBUTE
+    PRODUCT -->|parent_child| PRODUCT_ASSEMBLY
+    PRODUCT -->|sold_in| SALE_LINE_ITEM
+    PRODUCT -->|ordered_in| PO_LINE_ITEM
+    PRODUCT -->|transferred_in| STR_ITEM
+    PRODUCT -->|categorized_by| LINE_ITEM
+    PRODUCT -->|categorized_by| CATEGORY
+    PRODUCT -->|sub_categorized_by| SUB_CATEGORY
+    PRODUCT -->|grouped_by| PRODUCT_GROUP
+    PRODUCT -->|supplied_by| SUPPLIER
+    PRODUCT -->|seasonal| SEASON
+    PRODUCT -->|packaged_in| PACKAGING
+    PRODUCT -->|acquired_as| ACQUIRE_TYPE
+    PRODUCT -->|manufactured_as| MANUFACTURE_TYPE
+    PRODUCT -->|purchased_as| PURCHASE_TYPE
+    PRODUCT -->|sized_as| SIZE
+    PRODUCT -->|colored_as| COLOR
+    PRODUCT -->|variable_1| VARIABLE_1
+    PRODUCT -->|variable_2| VARIABLE_2
+    PRODUCT -->|variable_3| VARIABLE_3
+    PRODUCT -->|variable_4| VARIABLE_4
+    PRODUCT -->|variable_5| VARIABLE_5
+
+    MEMBER -->|purchases| SALE
+    MEMBER -->|earns_redeems| MEMBER_POINTS
+    MEMBER -->|receives| MEMBER_RECEIPT
+    MEMBER -->|pays| MEMBER_PAYMENT
+    MEMBER -->|closes| MEMBER_CLOSING
+    MEMBER -->|has_children| MEMBER_CHILD
+    MEMBER -->|holds| MEMBER_CARD
+    MEMBER -->|typed_as| MEMBER_TYPE
+    MEMBER -->|resides_in| CITY
+    MEMBER -->|area_in| CITY_AREA
+    MEMBER -->|home_shop| SHOP
+
+    SUPPLIER -->|receives| PURCHASE_ORDER
+    SUPPLIER -->|supplies| GRN
+    SUPPLIER -->|paid_to| SUPPLIER_PAYMENT
+    SUPPLIER -->|invoices| SUPPLIER_INVOICE
+    SUPPLIER -->|prices| SUPPLIER_PRODUCT_PRICE
+    SUPPLIER -->|linked_to| SHOP
+
+    SALE -->|contains| SALE_LINE_ITEM
+    SALE -->|paid_by| PAYMENT
+    SALE -->|tendered| SALE_TENDER
+    SALE -->|held_as| SALE_HOLDING
+    SALE -->|customer| MEMBER
+    SALE -->|served_by| EMPLOYEE
+    SALE -->|at_shop| SHOP
+    SALE -->|at_table| TABLE
+
+    SALE_LINE_ITEM -->|product| PRODUCT
+    SALE_LINE_ITEM -->|belongs_to| SALE
+    SALE_LINE_ITEM -->|discounted_by| DISCOUNT
+    SALE_LINE_ITEM -->|taxed_by| TAX_CODE
+
+    PURCHASE_ORDER -->|contains| PO_LINE_ITEM
+    PURCHASE_ORDER -->|from_supplier| SUPPLIER
+    PURCHASE_ORDER -->|for_shop| SHOP
+    PURCHASE_ORDER -->|created_by| EMPLOYEE
+
+    PO_LINE_ITEM -->|product| PRODUCT
+    PO_LINE_ITEM -->|belongs_to| PURCHASE_ORDER
+
+    GRN -->|contains| GRN_LINE_ITEM
+    GRN -->|against_po| PURCHASE_ORDER
+    GRN -->|from_supplier| SUPPLIER
+    GRN -->|at_shop| SHOP
+
+    GRN_LINE_ITEM -->|product| PRODUCT
+    GRN_LINE_ITEM -->|belongs_to| GRN
+
+    STOCK_TRANSFER -->|contains| STR_ITEM
+    STOCK_TRANSFER -->|source_shop| SHOP
+    STOCK_TRANSFER -->|dest_shop| SHOP
+    STOCK_TRANSFER -->|from_template| STR_TEMPLATE
+
+    STR_ITEM -->|product| PRODUCT
+    STR_ITEM -->|belongs_to| STOCK_TRANSFER
+    STR_ITEM -->|source_shop| SHOP
+    STR_ITEM -->|dest_shop| SHOP
+
+    %% ============================================================
+    %% GENERAL LEDGER ENTITIES (4-Level COA)
+    %% ============================================================
+
+    GL_COA_MAIN -->|has_sub| GL_COA_SUB
+    GL_COA_SUB -->|has_sub| GL_COA_SUB_SUB
+    GL_COA_SUB_SUB -->|has_detail| GL_COA_DETAIL
+
+    GL_VOUCHER -->|contains| GL_VOUCHER_DETAIL
+    GL_VOUCHER -->|typed_as| GL_VOUCHER_TYPE
+    GL_VOUCHER -->|in_year| FINANCIAL_YEAR
+    GL_VOUCHER -->|costed_to| COST_CENTER
+    GL_VOUCHER -->|at_shop| SHOP
+
+    GL_VOUCHER_DETAIL -->|posts_to| GL_COA_DETAIL
+    GL_VOUCHER_DETAIL -->|belongs_to| GL_VOUCHER
+    GL_VOUCHER_DETAIL -->|costed_to| COST_CENTER
+
+    FINANCIAL_YEAR -->|periods| FINANCIAL_YEAR_STATUS
+    FINANCIAL_YEAR -->|for_shop| SHOP
+
+    %% ============================================================
+    %% LOYALTY & PROMOTIONS
+    %% ============================================================
+
+    MEMBER_POINTS_EARNINGS -->|earned_by| MEMBER
+    MEMBER_POINTS_EARNINGS -->|from_sale| SALE
+    MEMBER_POINTS_EARNINGS -->|per_policy| LOYALTY_POLICY
+
+    MEMBER_POINTS_REDEEMED -->|redeemed_by| MEMBER
+    MEMBER_POINTS_REDEEMED -->|in_sale| SALE
+
+    COUPON -->|details| COUPON_DETAIL
+    COUPON -->|applies_to| COUPON_LINE_ITEM
+    COUPON -->|at_shop| SHOP
+
+    GIFT_CARD -->|transactions| GIFT_CARD_LEDGER
+    GIFT_CARD -->|at_shop| SHOP
+    GIFT_CARD -->|owned_by| MEMBER
+
+    BIRTHDAY_POINTS_LOG -->|for_member| MEMBER
+    BIRTHDAY_POINTS_LOG -->|per_policy| BIRTHDAY_POLICY
+
+    %% ============================================================
+    %% INVENTORY & WAREHOUSE
+    %% ============================================================
+
+    WAREHOUSE_TRANSFER -->|contains| WAREHOUSE_TRANSFER_DETAIL
+    WAREHOUSE_TRANSFER -->|source| SHOP
+    WAREHOUSE_TRANSFER -->|dest| SHOP
+
+    PHYSICAL_AUDIT -->|items| PHYSICAL_AUDIT_ITEM
+    PHYSICAL_AUDIT -->|at_shop| SHOP
+
+    SHOP_WASTAGE -->|details| SHOP_WASTAGE_DETAIL
+    SHOP_WASTAGE -->|at_shop| SHOP
+
+    %% ============================================================
+    %% MANUFACTURING MODULE
+    %% ============================================================
+
+    WORK_ORDER -->|steps| WO_SEQ_DETAIL
+    WORK_ORDER -->|quantities| WO_QTY_DETAIL
+    WORK_ORDER -->|issues| MATERIAL_ISSUE
+    WORK_ORDER -->|produces| PRODUCT
+    WORK_ORDER -->|in_dept| DEPARTMENT
+
+    WO_SEQ_DETAIL -->|operation| OPERATION
+    WO_SEQ_DETAIL -->|in_dept| DEPARTMENT
+    WO_SEQ_DETAIL -->|belongs_to| WORK_ORDER
+
+    MATERIAL_ISSUE -->|details| MATERIAL_ISSUE_DETAIL
+    MATERIAL_ISSUE -->|for_wo| WORK_ORDER
+
+    MATERIAL_ISSUE_DETAIL -->|material| PRODUCT
+    MATERIAL_ISSUE_DETAIL -->|size| SIZE
+    MATERIAL_ISSUE_DETAIL -->|color| COLOR
+
+    COST_SHEET -->|materials| MATERIAL_COST
+    COST_SHEET -->|operations| OPERATION_COST
+    COST_SHEET -->|for_product| PRODUCT
+
+    %% ============================================================
+    %% RESTAURANT / HOSPITALITY
+    %% ============================================================
+
+    TABLE -->|reserved| TABLE_RESERVATION
+    TABLE -->|in_group| TABLE_GROUP
+    TABLE -->|at_shop| SHOP
+
+    TABLE_RESERVATION -->|for_table| TABLE
+    TABLE_RESERVATION -->|type| ORDER_TYPE
+    TABLE_RESERVATION -->|for_member| MEMBER
+
+    KDS -->|routes_to| KITCHEN
+    KDS -->|at_shop| SHOP
+
+    HOME_DELIVERY -->|items| HOME_DELIVERY_DETAIL
+    HOME_DELIVERY -->|by_driver| DELIVERY_MAN
+    HOME_DELIVERY -->|type| ORDER_TYPE
+
+    %% ============================================================
+    %% TOURISM / TRAVEL
+    %% ============================================================
+
+    TOUR -->|itinerary| TOUR_DETAIL
+    TOUR -->|by_company| TOUR_COMPANY
+    TOUR -->|guided_by| TOUR_GUIDE
+    TOUR -->|led_by| TOUR_LEADER
+    TOUR -->|driven_by| BUS_DRIVER
+
+    TOUR_COMMISSION -->|for_tour| TOUR
+    TOUR_COMMISSION -->|to_agent| MEMBER
+
+    %% ============================================================
+    %% FRANCHISE
+    %% ============================================================
+
+    SHOP_COMMISSION_SHARING -->|for_shop| SHOP
+    SHOP_COMMISSION_SHARING -->|attr_based| COMMISSION_ATTR
+    SHOP_EXPENSE_SHARING -->|for_shop| SHOP
+
+    %% ============================================================
+    %% INTEGRATION / EXTERNAL
+    %% ============================================================
+
+    SAP_EXPORT_LOG -->|exports| SALE
+    SAP_EXPORT_LOG -->|exports| GRN
+    SAP_EXPORT_LOG -->|exports| PRODUCT
+    SAP_EXPORT_LOG -->|exports| MEMBER
+
+    WEB_STORE_SYNC -->|syncs| PRODUCT
+    WEB_STORE_SYNC -->|syncs| INVENTORY
+    WEB_STORE_SYNC -->|syncs| ORDER
+
+    FBR_LOG -->|reports| SALE
+    FBR_LOG -->|for_shop| SHOP
+
+    FINJA_SAPPHIRE_POINTS -->|for_member| MEMBER
+    FINJA_SAPPHIRE_POINTS -->|from_sale| SALE
+
+    %% ============================================================
+    %% SECURITY / PERMISSIONS
+    %% ============================================================
+
+    SECURITY_USER -->|member_of| SECURITY_GROUP
+    SECURITY_USER -->|access_to| SECURITY_USER_LOCATION
+    SECURITY_USER -->|primary_shop| SHOP
+
+    SECURITY_GROUP -->|shops| SECURITY_GROUP_SHOP
+    SECURITY_GROUP -->|line_items| SECURITY_GROUP_LINE_ITEM
+    SECURITY_GROUP -->|form_rights| SECURITY_FORM_RIGHT
+
+    SECURITY_FORM -->|controls| SECURITY_FORM_CONTROL
+    SECURITY_FORM_RIGHT -->|for_form| SECURITY_FORM
+    SECURITY_FORM_RIGHT -->|for_control| SECURITY_FORM_CONTROL
+    SECURITY_FORM_RIGHT -->|for_group| SECURITY_GROUP
+
+    %% ============================================================
+    %% REPLICATION / SYNC
+    %% ============================================================
+
+    DATA_LOG -->|executed| DATA_LOG_EXECUTED
+    DATA_LOG -->|received| DATA_LOG_RECEIVED
+    DATA_LOG -->|from_shop| SHOP
+    DATA_LOG -->|for_table| SYNC_TABLE
+
+    SYNC_TABLE -->|in_group| TABLE_GROUP
+
+    %% ============================================================
+    %% NODE STYLES
+    %% ============================================================
+
+    classDef coreRetail fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef gl fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef loyalty fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef inventory fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+    classDef manufacturing fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef restaurant fill:#fff8e1,stroke:#f57f17,stroke-width:2px
+    classDef tourism fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    classDef franchise fill:#fafafa,stroke:#424242,stroke-width:2px
+    classDef integration fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    classDef security fill:#eceff1,stroke:#37474f,stroke-width:2px
+    classDef replication fill:#ede7f6,stroke:#4527a0,stroke-width:2px
+
+    class SHOP,PRODUCT,SALE,MEMBER,SUPPLIER,PURCHASE_ORDER,GRN,STOCK_TRANSFER,STR_ITEM coreRetail
+    class GL_COA_MAIN,GL_COA_SUB,GL_COA_SUB_SUB,GL_COA_DETAIL,GL_VOUCHER,GL_VOUCHER_DETAIL,FINANCIAL_YEAR,COST_CENTER gl
+    class MEMBER_POINTS_EARNINGS,MEMBER_POINTS_REDEEMED,COUPON,GIFT_CARD,BIRTHDAY_POINTS_LOG,LOYALTY_POLICY loyalty
+    class WAREHOUSE_TRANSFER,PHYSICAL_AUDIT,SHOP_WASTAGE inventory
+    class WORK_ORDER,WO_SEQ_DETAIL,WO_QTY_DETAIL,MATERIAL_ISSUE,MATERIAL_ISSUE_DETAIL,COST_SHEET,MATERIAL_COST,OPERATION_COST manufacturing
+    class TABLE,TABLE_RESERVATION,TABLE_GROUP,KDS,KITCHEN,HOME_DELIVERY,DELIVERY_MAN,ORDER_TYPE restaurant
+    class TOUR,TOUR_DETAIL,TOUR_COMPANY,TOUR_GUIDE,TOUR_LEADER,BUS_DRIVER,TOUR_COMMISSION tourism
+    class SHOP_COMMISSION_SHARING,SHOP_EXPENSE_SHARING,COMMISSION_ATTR franchise
+    class SAP_EXPORT_LOG,WEB_STORE_SYNC,FBR_LOG,FINJA_SAPPHIRE_POINTS integration
+    class SECURITY_USER,SECURITY_GROUP,SECURITY_FORM,SECURITY_FORM_CONTROL,SECURITY_FORM_RIGHT,SECURITY_GROUP_SHOP,SECURITY_GROUP_LINE_ITEM security
+    class DATA_LOG,DATA_LOG_EXECUTED,DATA_LOG_RECEIVED,SYNC_TABLE,TABLE_GROUP replication
+```

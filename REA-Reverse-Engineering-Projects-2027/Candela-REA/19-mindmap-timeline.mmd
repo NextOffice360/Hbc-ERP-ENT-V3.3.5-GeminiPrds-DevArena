@@ -1,0 +1,314 @@
+```mermaid
+mindmap
+  root((Candela RMS))
+    Product Management
+      Product Definition
+        Basics
+        Attributes
+        Pricing
+        Assembly
+        Barcode/Labels
+        Sizes/Colors/Combos
+        Opening Stock
+      Product Hierarchy
+        Line Items
+        Categories
+        Sub-Categories
+        Product Groups
+        Variables 1-5
+      Product Operations
+        Price Management
+        Cost Price
+        Status Management
+        Block Products
+        Import/Loader
+    Shop Management
+      Shop Definition
+        Basic Info
+        GL Accounts
+        Commission Sharing
+        Expense Sharing
+        Credit Cards
+        Employees
+        Priority Templates
+      Shop Configuration
+        Feature Flags
+        Location/Areas
+        Opening Balances
+        Seasons
+        Inventory Locations
+    Inventory Management
+      Stock Transfer (STR)
+        One-to-One
+        One-to-Many
+        Many-to-One
+        Season End
+        Auto-process
+        Templates
+        Build by Levels
+      Physical Audit
+        Create
+        Count Entry
+        Variance Analysis
+        Implement
+        Reversal
+      Inventory Levels
+        Min/Max
+        Templates
+        Block Products
+      Production Entry
+        Assembly Creation
+        Dismantling
+        Wastage
+      Excess Stock Out
+    Sales & POS
+      Sales/Return
+        Cash Sales
+        Credit Sales
+        Card Sales
+        Hold/Recall
+        Returns/Exchange
+        Weight-based
+        Split Invoice
+      Customer Management
+        Enrollment
+        Membership Cards
+        Loyalty Points
+        Birthday/Anniversary
+        Blocking
+        Communications
+      POS Closing
+        Cash Flow
+        Tenders
+        Reconciliation
+        Daily Report
+      Customer Claims (ERF)
+        Exchange Requests
+        Return Processing
+        Feedback
+    Purchasing
+      Purchase Orders
+        Matrix Entry
+        Standard Entry
+        Approval
+        Status Tracking
+      GRN
+        Against PO
+        Direct
+        Matrix Entry
+        Batch/Expiry
+        QC
+        Posting
+      Purchase Returns
+        Credit Note
+        Stock Adjustment
+      Supplier Management
+        Master Data
+        Product Prices
+        Payments
+        Account Closing
+        Consignment
+    General Ledger
+      Chart of Accounts
+        4-Level Hierarchy
+        Control Accounts
+        Cost Centers
+      Voucher Entry
+        Journal
+        Receipt
+        Payment
+        Contra
+        Auto-post
+      Financial Years
+        Period Management
+        Opening Balances
+        Year-End Close
+      Financial Reports
+        Balance Sheet
+        Profit & Loss
+        Cash Flow
+        Trial Balance
+        Ledgers
+    CRM & Loyalty
+      Membership
+        Types/Tiers
+        Cards
+        Enrollment
+        Renewal
+      Loyalty Points
+        Earn/Redeem
+        Min Points
+        Tiers
+        Promotions
+      Communications
+        Letters
+        SMS
+        Email
+        Birthday/Anniversary
+      Gift Cards
+        Sale
+        Redemption
+        Ledger
+      Coupons
+        Promotions
+        Discounts
+    Manufacturing
+      Work Orders
+        Creation
+        Sequences
+        Quantities
+      Material Management
+        Issue
+        Return
+        Wastage
+      Costing
+        Cost Sheets
+        Operation Cost
+        Material Cost
+        Variance
+      Operator Payables
+        Piece-rate
+        Payables
+        Reports
+    Restaurant/Hospitality
+      Table Management
+        Layout
+        Groups
+        Reservations
+      Kitchen Display
+        Order Routing
+        Printing
+      Order Types
+        Dine-in
+        Takeaway
+        Delivery
+      Home Delivery
+        Drivers
+        Tracking
+      Campaigns
+    Tourism/Travel
+      Tours
+        Packages
+        Itinerary
+      Resources
+        Companies
+        Guides
+        Leaders
+        Drivers
+      Commissions
+    Franchise
+      Commission Sharing
+        Percentage
+        Attribute-based
+      Expense Sharing
+      HO/Shop Replication
+      Settlement
+    Security & Admin
+      Users
+      Groups/Roles
+      Permissions
+        Form Level
+        Control Level
+        Shop Access
+        Line Item Access
+      Audit Logs
+      Replication
+      Backup
+      Licensing
+    Reporting & Analytics
+      Sales Reports
+        Shop Sales
+        Category Wise
+        Time Wise
+        Trend Analysis
+        Sales Person
+        GMROI
+      Stock Reports
+        In-Transit
+        Snapshot
+        Audit
+        Expiry
+        Average Cost
+      Movement Reports
+        Daily Reconciliation
+        Day Wise
+        Inter-transfer
+        Article
+      Purchase Reports
+        PO Balance
+        GRN
+        In-Transit
+      Financial Reports
+        BS, PL, CF, TB
+        Ledgers
+        Ageing
+      Customer Reports
+        Geographical
+        Club List
+        Sales/Receivables
+      Product Reports
+        Price/Margin
+        Specs
+        Expiry
+      Franchise Reports
+      Graphical/ATS
+    Integrations
+      SAP
+      Web Store
+      FBR (Pakistan Tax)
+      Finja/Sapphire
+      POS Hardware
+      SMS Gateway
+      Email/SMTP
+      FTP/SFTP
+      Payment Terminal
+      RFID
+```
+
+```mermaid
+timeline
+    title Candela RMS System Evolution Timeline
+    section 2008-2010
+        Initial Release : WinForms, .NET 2.0, SQL Server 2005
+        Basic POS : Sales, Inventory, Purchase
+        GL Module : Chart of Accounts, Vouchers
+        Reporting : Crystal Reports 10
+    section 2011-2013
+        Multi-Shop : HO/Shop replication via Service Broker
+        Franchise : Commission sharing, expense sharing
+        Loyalty : Points, membership cards
+        Manufacturing : Work orders, BOM, costing
+    section 2014-2016
+        Restaurant : Tables, KDS, delivery
+        Tourism : Tours, guides, commissions
+        Web Store : E-commerce integration
+        FBR : Pakistan tax compliance
+    section 2017-2019
+        RFID : Phychips integration
+        Finja : Sapphire loyalty points
+        Mobile : OneLoad wallet integration
+        Touch Screen : KIOSK mode
+    section 2020-2024
+        E-Commerce : Online product attributes, Shopify sync
+        MRP : Material requirements planning
+        ATS Reports : Graphical dashboards
+        KDS : Kitchen display system
+        Birthday Points : Loyalty enhancements
+    section 2025-2026
+        .NET 4.5.1 EOL : No security patches
+        Migration Needed : Modernization required
+        Cloud Ready : SaaS, web, mobile
+```
+
+```mermaid
+pie title Candela RMS Feature Distribution
+    "Core Retail (Sales/POS)" : 25
+    "Inventory Management" : 20
+    "Purchasing/Supply" : 15
+    "General Ledger" : 12
+    "CRM/Loyalty" : 10
+    "Manufacturing" : 8
+    "Restaurant/Hospitality" : 5
+    "Tourism/Travel" : 3
+    "Franchise" : 2
+```

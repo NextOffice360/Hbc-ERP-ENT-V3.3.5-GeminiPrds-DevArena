@@ -1,0 +1,295 @@
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% C4 LEVEL 1 - SYSTEM CONTEXT DIAGRAM
+    %% ============================================================
+
+    subgraph ACTORS["Actors"]
+        CUSTOMER[("Customer\nWalk-in / Loyalty Member")]
+        CASHIER[("Cashier / Sales Person\nPOS Operations")]
+        STORE_MGR[("Store Manager\nSingle Shop Ops")]
+        AREA_MGR[("Area Manager\nMulti-Shop Oversight")]
+        HO_ADMIN[("HO Admin\nSystem Config, GL, Security")]
+        ACCOUNTANT[("Accountant\nGL, Tax, Period Close")]
+        PURCHASE_OFF[("Purchase Officer\nPO, GRN, Supplier")]
+        IT_ADMIN[("IT Admin\nSecurity, Replication, Licensing")]
+    end
+
+    subgraph CANDELA["Candela RMS System Boundary"]
+        WINFORMS[["WinForms Desktop App\nVB.NET 4.5.1, 32-bit, MDI\nJanus/ComponentOne UI"]]
+        SQL_DB[("SQL Server Database\n2008R2→2019, 540 Tables\nService Broker Replication")]
+        REPORTING[["Crystal Reports + SSRS\n70+ Reports, Print/Export/Email"]]
+    end
+
+    subgraph EXTERNAL["External Systems"]
+        LICENSING[["LumenSoft License Server\nHardware-bound Validation\nService Contracts"]]
+        POS_HW[["POS Hardware (OPOS)\nCash Drawer, Display, Scanner\nScale, RFID Reader"]]
+        SMS_GW[["SMS Gateway\nVisionOn / Custom\nHTTP/SMPP"]]
+        EMAIL[["Email/SMTP Server\nReports, Alerts, Statements"]]
+        FTP[["FTP/SFTP Server\nConfig, Images, Data Exchange"]]
+        SAP[["SAP ERP\nRFC/BAPI/IDoc\nMaster Data, Transactions"]]
+        WEB_STORE[["E-Commerce / Web Store\nASMX Web Services\nProduct/Order/Inventory Sync"]]
+        FBR[["FBR (Pakistan Tax Authority)\nGST Compliance, Invoice Reporting"]]
+        FINJA[["Finja/Sapphire Loyalty\nExternal Points Integration"]]
+        PAYMENT[["Payment Gateway\nCredit Card Terminal\nOPOS Payment"]]
+    end
+
+    %% Relationships
+    CUSTOMER -->|Makes purchases, loyalty, returns| WINFORMS
+    CASHIER -->|POS sales, returns, holds, payments| WINFORMS
+    STORE_MGR -->|Inventory, STR, audit, staff, reports| WINFORMS
+    AREA_MGR -->|Multi-shop STR, commission, reports| WINFORMS
+    HO_ADMIN -->|Master data, config, GL, franchise, security| WINFORMS
+    ACCOUNTANT -->|GL vouchers, financials, tax, period close| WINFORMS
+    PURCHASE_OFF -->|PO, GRN, supplier, payments, returns| WINFORMS
+    IT_ADMIN -->|Users, roles, replication, backup, licensing| WINFORMS
+
+    WINFORMS -->|ADO.NET / SqlClient, Stored Procs, DataSets| SQL_DB
+    WINFORMS -->|Crystal Reports Viewer / ReportViewer| REPORTING
+    WINFORMS -->|HTTPS/Service Contract, Hardware Fingerprint| LICENSING
+    WINFORMS -->|OPOS/UPOS| POS_HW
+    WINFORMS -->|HTTP/SMPP| SMS_GW
+    WINFORMS -->|SMTP| EMAIL
+    WINFORMS -->|FTP/SFTP| FTP
+    WINFORMS -->|RFC/BAPI/IDoc| SAP
+    WINFORMS -->|ASMX Web Services| WEB_STORE
+    WINFORMS -->|Government Portal| FBR
+    WINFORMS -->|Loyalty Points| FINJA
+    WINFORMS -->|OPOS Payment| PAYMENT
+    SQL_DB -.->|Service Broker Replication HO↔Shops| SQL_DB
+
+    classDef actor fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef system fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class CUSTOMER,CASHIER,STORE_MGR,AREA_MGR,HO_ADMIN,ACCOUNTANT,PURCHASE_OFF,IT_ADMIN actor
+    class WINFORMS,SQL_DB,REPORTING system
+    class LICENSING,POS_HW,SMS_GW,EMAIL,FTP,SAP,WEB_STORE,FBR,FINJA,PAYMENT external
+```
+
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% C4 LEVEL 2 - CONTAINER DIAGRAM
+    %% ============================================================
+
+    subgraph APP["Candela RMS Desktop Application"]
+        UI[["WinForms UI Layer\nVB.NET, .NET 4.5.1, MDI\nJanus GridEX, ComponentOne\nCrystal Reports Viewer"]]
+        BL[["Business Logic Layer\nVB.NET, Custom DAL\nDataSets/DataTables\nSales, Inventory, Purchasing, GL, CRM"]]
+        DAL[["Data Access Layer (DAL.dll)\nVB.NET, ADO.NET SqlClient\nStored Procedures\nCustom ORM-like, DataSet/DataTable"]]
+        MODELS[["Domain Models (Model.dll)\nVB.NET, Entity Classes\nXML Serialization\n346 Types, 7874 Methods"]]
+        UTIL[["Utilities (Utility.dll)\nVB.NET, Helpers, Progress Bars\nEncryptionClassLibrary, SMS, Barcode"]]
+        REPORT[["Reporting Engine\nCrystal Reports Runtime\nSSRS ReportViewer\n70+ Crystal, 59 Views, 59 SSRS"]]
+        SEC[["Security Module\nCustom AuthZ, Form/Control Permissions\n210 Forms, 757 Controls\nRole/Shop/LineItem RBAC"]]
+        REPL[["Replication Engine\nSQL Service Broker, Async HO↔Shop\nDataLog, Conflict Prevention, SSB"]]
+    end
+
+    DB[("SQL Server Database\nMicrosoft SQL Server 2019\n540 Tables, 59 Views, 275 SPs\nService Broker")]
+
+    LIC_SVC[["License Service\nLumenSoft Cloud\nHardware Fingerprint, Contracts"]]
+    POS_HW[["POS Hardware\nOPOS/UPOS Devices\nCash Drawer, Display, Scanner, Scale, RFID"]]
+    SMS_GW[["SMS Gateway\nVisionOn / Custom\nHTTP/SMPP"]]
+    EMAIL_SVC[["Email Service\nSMTP Server\nReports, Alerts, Notifications"]]
+    FTP_SVC[["FTP/SFTP Service\nFile Server\nConfig, Images, Data Exchange"]]
+    SAP_SYS[["SAP ERP\nSAP PI/PO\nRFC/BAPI/IDoc"]]
+    WEB_STORE[["Web Store\nE-Commerce Platform\nASMX Web Services"]]
+    PAYMENT[["Payment Terminal\nCredit Card Terminal\nOPOS Payment"]]
+
+    %% Internal relationships
+    UI -->|Events, Commands| BL
+    BL -->|DAL Methods| DAL
+    DAL -->|Entity Mapping| MODELS
+    DAL -->|ADO.NET / SqlClient\nStored Procedures| DB
+    BL -->|Report Parameters| REPORT
+    BL -->|Permission Checks| SEC
+    BL -->|Sync Triggers| REPL
+    BL -->|Helpers, Crypto| UTIL
+
+    %% Data relationships
+    DAL -->|CRUD Operations\nSELECT, INSERT, UPDATE, DELETE, SPs| DB
+    REPORT -->|Report Data\nViews, SPs, Direct SQL| DB
+    REPL -->|SBB Queues\nConversation Endpoints| DB
+    SEC -->|Permission Data\nSecurity Tables| DB
+
+    %% External
+    UI -->|HTTPS/Service Contract\nHardware Fingerprint| LIC_SVC
+    UI -->|OPOS/UPOS| POS_HW
+    UI -->|HTTP/SMPP| SMS_GW
+    UI -->|SMTP| EMAIL_SVC
+    UI -->|FTP/SFTP| FTP_SVC
+    UI -->|RFC/BAPI/IDoc| SAP_SYS
+    UI -->|ASMX Web Services| WEB_STORE
+    UI -->|OPOS Payment| PAYMENT
+
+    classDef container fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef db fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef external fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    class UI,BL,DAL,MODELS,UTIL,REPORT,SEC,REPL container
+    class DB db
+    class LIC_SVC,POS_HW,SMS_GW,EMAIL_SVC,FTP_SVC,SAP_SYS,WEB_STORE,PAYMENT external
+```
+
+```mermaid
+flowchart TB
+    %% ============================================================
+    %% C4 LEVEL 3 - COMPONENT DIAGRAM (CORE BUSINESS MODULES)
+    %% ============================================================
+
+    subgraph SALES["Sales & POS Module"]
+        POS[["POS Screen\nfrmSalesAndReturns\nSales, Returns, Holds, Payments"]]
+        CUST[["Customer Management\nfrmCustomerInfo\nMember lookup, enrollment, credit"]]
+        DISC[["Discount Engine\nMulti-level: Invoice, Customer, Product, Adjustment\n50/40/30% special tiers"]]
+        HOLD[["Invoice Holding\nPark/Recall, Auto-hold config\nScroll search held invoices"]]
+        CLOSE[["POS Cash Closing\nDaily cash reconciliation\nTenders: Cash, Card, Credit, Cheque"]]
+        CLAIMS[["Customer Claims (ERF)\nExchange/Return/Feedback\nfrmCustomerClaims"]]
+    end
+
+    subgraph INV["Inventory Management Module"]
+        STR[["Stock Transfer (STR)\nMulti-mode: 1:1, 1:Many, Many:1, Season End\nfrmSTRProcess, Templates, Auto-process"]]
+        AUDIT[["Physical Audit\nFull count, variance, reversal, implement\nCount sheets, scanner, spreadsheet"]]
+        INV_LEVEL[["Min/Max Levels\nAuto & Manual reorder points\nTemplates, Block products"]]
+        SHOP_INV[["Shop Inventory Viewer\nReal-time stock across shops\nSTR in-transit, reservations"]]
+        PROD[["Production Entry\nManufacturing input, matrix\nBOM, WIP, finished goods"]]
+        WASTE[["Wastage Management\nRecord, report, analyze wastage\nCut piece discount"]]
+    end
+
+    subgraph PURCH["Purchasing Module"]
+        PO[["Purchase Orders\nMatrix/Spreadsheet entry\nfrmPurchaseOrder, frmPOMatrix"]]
+        GRN[["GRN (Goods Received)\nAgainst PO or direct, matrix entry\nBatch/expiry, QC, posting"]]
+        SUPP[["Supplier Management\nMaster data, prices, payments\nConsignment, returns"]]
+        SUP_PAY[["Supplier Payments\nAP, PDC tracking\nAccount closing"]]
+    end
+
+    subgraph GL["General Ledger Module"]
+        COA[["Chart of Accounts\n4-Level: Main→Sub→SubSub→Detail\nControl accounts, cost centers"]]
+        VOUCHER[["Voucher Entry\nJournal, Receipt, Payment, Contra\nTemp→Post, auto-post from subs"]]
+        PERIOD[["Financial Years\nMulti-year, period open/close\nOpening balance carryforward"]]
+        GL_RPT[["Financial Reports\nBS, PL, Cash Flow, TB, Ledgers\nAgeing, bank, cash position"]]
+    end
+
+    subgraph CRM["CRM & Loyalty Module"]
+        MEM[["Member Management\nTypes, cards, enrollment, blocking\nBirthday, anniversary, letters"]]
+        LOYAL[["Loyalty Points\nEarn/Redeem (10/unit, min 100)\nTiers, promotions, gift cards"]]
+        COMM[["Communications\nLetters, SMS, Email\nBulk, scheduled, template-based"]]
+    end
+
+    subgraph MFG["Manufacturing Module"]
+        WO[["Work Orders\nBOM, routing, scheduling\nWO sequence, qty detail"]]
+        MAT[["Material Issue/Return\nRaw material to production\nWastage by type"]]
+        COST[["Cost Sheets\nStandard cost, variance\nOperation, material, labor"]]
+        OP_PAY[["Operator Payables\nPiece-rate, payables\nPayable detail, reports"]]
+    end
+
+    subgraph REST["Restaurant/Hospitality Module"]
+        TABLE[["Table Management\nLayout, groups, reservations\nStatus, merge, split"]]
+        KDS[["Kitchen Display System\nOrder routing, bump\nKitchen/Bar printing"]]
+        DELIVERY[["Home Delivery\nDrivers, orders, tracking\nOrder types: Dine/Take/Deliver"]]
+        CAMP[["Campaigns\nPromotions, coupons\nMember targeting"]]
+    end
+
+    subgraph SEC["Security & Admin Module"]
+        USER[["User Management\nAccounts, passwords, reset\nForm/Control RBAC"]]
+        GROUP[["Group/Roles\nShop/LineItem restrictions\nForm/Control permissions"]]
+        AUDIT[["Activity Logging\nUser actions, GL changes\nDataLog, Conflict prevention"]]
+        REPL[["Replication Management\nSSB monitoring, manual sync\nConflict resolution"]]
+        CONFIG[["System Configuration\n200+ RCMSKeys, feature flags\nPer-shop, per-vertical"]]
+    end
+
+    subgraph RPT["Reporting & Analytics Module"]
+        SALES_RPT[["Sales Reports\n15+ reports: Shop, Category, Time, Trend, Tax\nGMROI, Sales person, Invoice"]]
+        STOCK_RPT[["Stock Reports\n15+ reports: In-transit, Snapshot, Audit, Expiry\nAvg cost, cut size, WH transfer"]]
+        MOV_RPT[["Movement Reports\n10+ reports: Recon, Day-wise, Inter-transfer\nArticle, summary, day summary"]]
+        PURCH_RPT[["Purchase Reports\n5+ reports: PO balance, GRN, In-transit\nDate/item/supplier wise"]]
+        FIN_RPT[["Financial Reports\n10+ reports: BS, PL, CF, TB, Ledgers\nAgeing, bank, cash position"]]
+        CUST_RPT[["Customer Reports\n5+ reports: Geo, Club, Sales, Receivables\nSale summary, loyalty"]]
+        FRAN_RPT[["Franchise Reports\n2 reports: Sales, Movement & Account\nCommission, settlement"]]
+        PROD_RPT[["Product Reports\n5+ reports: Price, Margin, Specs, Expiry\nPrice change, barcode"]]
+        ATS[["ATS Graphical Reports\nCharts, trends, dashboards\nTime/Week/Month/Clock wise"]]
+    end
+
+    classDef module fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    class SALES,INV,PURCH,GL,CRM,MFG,REST,SEC,RPT module
+```
+
+```mermaid
+classDiagram
+    %% ============================================================
+    %% C4 LEVEL 4 - CODE LEVEL (KEY CLASSES)
+    %% ============================================================
+
+    class DAL_Utils {
+        +ExecuteNonQuery(sql, params)
+        +ExecuteScalar(sql, params)
+        +FillDataSet(sql, params, tableName)
+        +ExecuteReader(sql, params)
+        +BeginTransaction()
+        +CommitTransaction()
+        +RollbackTransaction()
+    }
+
+    class SecurityManager {
+        +VerifyLicense() Boolean
+        +CheckFormPermission(formName, userId, permission) Boolean
+        +CheckControlPermission(formName, controlName, userId, permission) Boolean
+        +GetUserGroups(userId) List~Group~
+        +GetUserShops(userId) List~Shop~
+        +GetUserLineItems(userId) List~LineItem~
+    }
+
+    class SalesEngine {
+        +ProcessSale(saleData) SaleResult
+        +ProcessReturn(returnData) ReturnResult
+        +ApplyDiscounts(saleItems, customer, shop) DiscountResult
+        +CalculateTax(saleItems, shop) TaxResult
+        +ProcessPayment(saleId, payments) PaymentResult
+        +HoldInvoice(saleId) Boolean
+        +RecallInvoice(holdId) Sale
+        +PrintInvoice(saleId, copies) Boolean
+    }
+
+    class InventoryEngine {
+        +AdjustStock(shopId, productId, qty, reason) Boolean
+        +ReserveStock(shopId, productId, qty) Boolean
+        +ReleaseReservation(reservationId) Boolean
+        +GetAvailableStock(shopId, productId) Decimal
+        +GetInTransitStock(shopId, productId) Decimal
+        +ProcessSTR(strMaster, strItems) STRResult
+        +ProcessPhysicalAudit(auditId) AuditResult
+        +CalculateMinMax(shopId, productId) MinMaxResult
+    }
+
+    class PurchaseEngine {
+        +CreatePO(poData) POResult
+        +ProcessGRN(grnData) GRNResult
+        +PostGRN(grnId) PostResult
+        +ProcessSupplierPayment(paymentData) PaymentResult
+        +CloseSupplierAccount(supplierId, period) CloseResult
+    }
+
+    class GLEngine {
+        +PostVoucher(voucherData) VoucherResult
+        +AutoPostFromSales(saleId) Boolean
+        +AutoPostFromPurchase(grnId) Boolean
+        +AutoPostFromPOS(closingId) Boolean
+        +ClosePeriod(financialYearId, period) CloseResult
+        +GenerateFinancialStatements(fyId, type) ReportData
+    }
+
+    class ReplicationEngine {
+        +PrepareDataForShop(shopId) DataLogResult
+        +ExecuteDataAtShop(dataLog) SyncResult
+        +PrepareDataForHO() DataLogResult
+        +ExecuteDataAtHO(dataLog) SyncResult
+        +ResolveConflict(conflictId) Boolean
+        +MonitorQueueStatus() QueueStatus
+    }
+
+    DAL_Utils <|-- SecurityManager
+    DAL_Utils <|-- SalesEngine
+    DAL_Utils <|-- InventoryEngine
+    DAL_Utils <|-- PurchaseEngine
+    DAL_Utils <|-- GLEngine
+    DAL_Utils <|-- ReplicationEngine
+
+    DAL_Utils ..> "SQL Server" : ADO.NET
+    ReplicationEngine ..> "Service Broker" : SSB
+```

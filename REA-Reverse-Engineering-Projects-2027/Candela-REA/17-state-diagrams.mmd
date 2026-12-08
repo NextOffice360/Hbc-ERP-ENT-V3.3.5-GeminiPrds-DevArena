@@ -1,0 +1,201 @@
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: SALE / INVOICE LIFECYCLE
+    %% ============================================================
+
+    [*] --> NewInvoice: New Sale Started
+    NewInvoice --> ItemsAdded: Add Items
+    ItemsAdded --> ItemsAdded: Add More Items
+    ItemsAdded --> DiscountApplied: Apply Discount
+    DiscountApplied --> DiscountApplied: Modify Discount
+    DiscountApplied --> PaymentPending: Proceed to Payment
+    PaymentPending --> PaymentProcessing: Select Payment Mode
+    PaymentProcessing --> PaymentCompleted: Payment Approved
+    PaymentCompleted --> InvoicePrinted: Print Receipt
+    InvoicePrinted --> Completed: Sale Finalized
+
+    %% Hold/Recall
+    ItemsAdded --> OnHold: Click Hold
+    OnHold --> ItemsAdded: Recall Invoice
+    OnHold --> OnHold: Wait for Recall
+
+    %% Returns
+    Completed --> ReturnInitiated: Customer Return
+    ReturnInitiated --> ReturnProcessed: Process Return
+    ReturnProcessed --> RefundIssued: Refund Payment
+    RefundIssued --> Completed: Return Complete
+
+    %% Voids
+    PaymentPending --> Voided: Click Void
+    Completed --> Voided: Void Invoice (with permission)
+    Voided --> [*]: Void Complete
+
+    %% Errors
+    PaymentProcessing --> PaymentFailed: Payment Declined
+    PaymentFailed --> PaymentPending: Retry Payment
+    PaymentFailed --> Voided: Cancel Sale
+```
+
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: PURCHASE ORDER LIFECYCLE
+    %% ============================================================
+
+    [*] --> Draft: Create PO
+    Draft --> PendingApproval: Submit for Approval
+    Draft --> SentToSupplier: Email/Print PO
+    SentToSupplier --> Acknowledged: Supplier Confirms
+    Acknowledged --> InTransit: Supplier Ships
+    InTransit --> PartialReceived: Partial GRN
+    PartialReceived --> InTransit: More Items Expected
+    PartialReceived --> FullyReceived: All Items Received
+    InTransit --> FullyReceived: All Items Received
+    FullyReceived --> GRNPosted: Post GRN
+    GRNPosted --> Closed: PO Closed
+    Closed --> [*]
+
+    %% Returns
+    FullyReceived --> ReturnInitiated: Return Items
+    ReturnInitiated --> ReturnProcessed: Process Return
+    ReturnProcessed --> CreditNoteIssued: Credit Note
+    CreditNoteIssued --> Closed
+
+    %% Cancellations
+    Draft --> Cancelled: Cancel PO
+    SentToSupplier --> Cancelled: Cancel PO (if not shipped)
+    Cancelled --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: GRN (GOODS RECEIVED NOTE) LIFECYCLE
+    %% ============================================================
+
+    [*] --> NewGRN: New GRN Created
+    NewGRN --> ItemsEntered: Enter Items/Qty
+    ItemsEntered --> ItemsEntered: Add More Items
+    ItemsEntered --> Saved: Save GRN
+    Saved --> Posted: Post GRN
+    Posted --> StockUpdated: Update Inventory
+    StockUpdated --> GLPosted: Post to GL
+    GLPosted --> Completed: GRN Complete
+
+    %% Against PO
+    NewGRN --> LoadedFromPO: Load from PO
+    LoadedFromPO --> ItemsEntered: Adjust Qty
+    LoadedFromPO --> Saved: Save GRN
+
+    %% Quality Check
+    Saved --> QualityCheck: QC Required
+    QualityCheck --> Passed: QC Passed
+    QualityCheck --> Rejected: QC Failed
+    Rejected --> ReturnInitiated: Return to Supplier
+    ReturnInitiated --> ReturnProcessed: Process Return
+    ReturnProcessed --> CreditNote: Credit Note Issued
+    CreditNote --> [*]
+
+    %% Errors
+    Saved --> Voided: Void GRN
+    Voided --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: STOCK TRANSFER (STR) LIFECYCLE
+    %% ============================================================
+
+    [*] --> Draft: Create STR
+    Draft --> Dispatched: Click Dispatch
+    Dispatched --> InTransit: Source Dispatched
+    InTransit --> Received: Dest Receives
+    Received --> Closed: STR Closed
+    Closed --> [*]
+
+    %% Partial
+    InTransit --> PartialReceived: Partial Receipt
+    PartialReceived --> InTransit: Wait for Rest
+    PartialReceived --> Received: All Received
+
+    %% Issues
+    Dispatched --> Discrepancy: Qty Mismatch
+    Discrepancy --> Adjusted: Adjust Qty
+    Adjusted --> InTransit: Continue
+
+    %% Cancellation
+    Draft --> Cancelled: Cancel STR
+    Dispatched --> Cancelled: Cancel (if not received)
+    Cancelled --> [*]
+
+    %% Auto-process
+    InTransit --> AutoClosed: Auto-process Enabled
+    AutoClosed --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: PHYSICAL AUDIT LIFECYCLE
+    %% ============================================================
+
+    [*] --> Created: Create Audit
+    Created --> Counting: Start Count
+    Counting --> Counting: Enter Counts
+    Counting --> VarianceAnalysis: Click Analyze
+    VarianceAnalysis --> Implemented: Click Implement
+    Implemented --> Completed: Audit Complete
+
+    %% Reversal
+    Implemented --> Reversed: Click Reverse
+    Reversed --> Created: Back to Start
+
+    %% Cancellation
+    Created --> Cancelled: Cancel Audit
+    Counting --> Cancelled: Cancel Audit
+    Cancelled --> [*]
+
+    %% Discrepancy
+    VarianceAnalysis --> DiscrepancyFound: Qty Mismatch
+    DiscrepancyFound --> Investigated: Investigate
+    Investigated --> VarianceAnalysis: Back to Analysis
+    Investigated --> Implemented: Implement Anyway
+```
+
+```mermaid
+stateDiagram-v2
+    %% ============================================================
+    %% STATE DIAGRAM: MEMBER/LOYALTY LIFECYCLE
+    %% ============================================================
+
+    [*] --> Prospect: Walk-in Customer
+    Prospect --> Enrolled: Sign Up for Membership
+    Enrolled --> Active: Card Issued
+    Active --> Active: Earn Points
+    Active --> Active: Redeem Points
+    Active --> Active: Purchase History
+
+    %% Status Changes
+    Active --> Expired: Membership Expired
+    Expired --> Renewed: Renew Membership
+    Renewed --> Active: Payment Received
+    Expired --> Expired: No Renewal
+
+    %% Blocking
+    Active --> Blocked: Blocked by Admin
+    Blocked --> Active: Unblocked by Admin
+    Blocked --> Blocked: Remain Blocked
+
+    %% Tiers
+    Active --> Silver: Reach Threshold
+    Silver --> Gold: Reach Threshold
+    Gold --> Platinum: Reach Threshold
+    Platinum --> Platinum: Top Tier
+
+    %% Inactivity
+    Active --> Inactive: No Activity (configurable)
+    Inactive --> Active: New Purchase
+    Inactive --> Expired: Extended Inactivity
+```
